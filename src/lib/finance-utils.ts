@@ -34,6 +34,12 @@ export function toMonthStart(value: string) {
   return `${value}-01`;
 }
 
+export function adjustDateToMonth(dateStr: string | null, targetPeriod: string) {
+  if (!dateStr || dateStr.length < 10) return targetPeriod;
+  // Combine YYYY-MM from target with -DD from source
+  return `${targetPeriod.slice(0, 8)}${dateStr.slice(8)}`;
+}
+
 export function sanitizeText(value: string, maxLength = 160) {
   return value.replace(/\s+/g, " ").trim().slice(0, maxLength);
 }

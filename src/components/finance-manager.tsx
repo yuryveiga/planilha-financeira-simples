@@ -33,6 +33,7 @@ import {
   updateIncome,
 } from "@/lib/finance-client";
 import {
+  adjustDateToMonth,
   formatCurrency,
   formatMonthLabel,
   getExpenseSummary,
@@ -205,7 +206,7 @@ export function FinanceManager() {
         month_id: selectedMonth.id,
         description: exp.description,
         amount: exp.amount,
-        due_date: selectedMonth.period, // Current month's period as base for due date
+        due_date: adjustDateToMonth(exp.due_date, selectedMonth.period),
         paid: false,
         notes: exp.notes,
         sort_order: expenses.length + index,
@@ -232,7 +233,7 @@ export function FinanceManager() {
         month_id: selectedMonth.id,
         description: inc.description,
         amount: inc.amount,
-        entry_date: selectedMonth.period,
+        entry_date: adjustDateToMonth(inc.entry_date, selectedMonth.period),
         received: false,
         notes: inc.notes,
         sort_order: incomes.length + index,
