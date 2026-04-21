@@ -287,27 +287,45 @@ export function FinanceManager() {
   }
 
   const filteredExpenses = useMemo(() => {
-    return expenses.filter((item) => {
-      const matchesQuery = item.description.toLowerCase().includes(expenseQuery.toLowerCase());
-      const matchesStatus =
-        expenseStatus === "all" ||
-        (expenseStatus === "done" && item.paid) ||
-        (expenseStatus === "pending" && !item.paid);
-      const matchesDate = !expenseDueDate || item.due_date === expenseDueDate;
-      return matchesQuery && matchesStatus && matchesDate;
-    });
+    return expenses
+      .filter((item) => {
+        const matchesQuery = item.description.toLowerCase().includes(expenseQuery.toLowerCase());
+        const matchesStatus =
+          expenseStatus === "all" ||
+          (expenseStatus === "done" && item.paid) ||
+          (expenseStatus === "pending" && !item.paid);
+        const matchesDate = !expenseDueDate || item.due_date === expenseDueDate;
+        return matchesQuery && matchesStatus && matchesDate;
+      })
+      .sort((a, b) => {
+        if (!a.due_date && !b.due_date) return a.sort_order - b.sort_order;
+        if (!a.due_date) return 1;
+        if (!b.due_date) return -1;
+        const dateCompare = a.due_date.localeCompare(b.due_date);
+        if (dateCompare !== 0) return dateCompare;
+        return a.sort_order - b.sort_order;
+      });
   }, [expenseDueDate, expenseQuery, expenseStatus, expenses]);
 
   const filteredIncomes = useMemo(() => {
-    return incomes.filter((item) => {
-      const matchesQuery = item.description.toLowerCase().includes(incomeQuery.toLowerCase());
-      const matchesStatus =
-        incomeStatus === "all" ||
-        (incomeStatus === "done" && item.received) ||
-        (incomeStatus === "pending" && !item.received);
-      const matchesDate = !incomeDate || item.entry_date === incomeDate;
-      return matchesQuery && matchesStatus && matchesDate;
-    });
+    return incomes
+      .filter((item) => {
+        const matchesQuery = item.description.toLowerCase().includes(incomeQuery.toLowerCase());
+        const matchesStatus =
+          incomeStatus === "all" ||
+          (incomeStatus === "done" && item.received) ||
+          (incomeStatus === "pending" && !item.received);
+        const matchesDate = !incomeDate || item.entry_date === incomeDate;
+        return matchesQuery && matchesStatus && matchesDate;
+      })
+      .sort((a, b) => {
+        if (!a.entry_date && !b.entry_date) return a.sort_order - b.sort_order;
+        if (!a.entry_date) return 1;
+        if (!b.entry_date) return -1;
+        const dateCompare = a.entry_date.localeCompare(b.entry_date);
+        if (dateCompare !== 0) return dateCompare;
+        return a.sort_order - b.sort_order;
+      });
   }, [incomeDate, incomeQuery, incomeStatus, incomes]);
 
   const summary = useMemo(() => getExpenseSummary(expenses, incomes), [expenses, incomes]);
