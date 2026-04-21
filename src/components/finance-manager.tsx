@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { Copy, Loader2, Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,8 +17,10 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import {
   createExpense,
+  createExpenses,
   createFinanceMonth,
   createIncome,
+  createIncomes,
   deleteExpense,
   deleteIncome,
   ensureSeedData,
@@ -68,6 +70,12 @@ export function FinanceManager() {
     () => months.find((month) => month.period === selectedPeriod) ?? null,
     [months, selectedPeriod],
   );
+
+  const previousMonth = useMemo(() => {
+    if (!selectedMonth || months.length <= 1) return null;
+    const currentIndex = months.findIndex((m) => m.id === selectedMonth.id);
+    return currentIndex > 0 ? months[currentIndex - 1] : null;
+  }, [months, selectedMonth]);
 
   useEffect(() => {
     void bootstrap();
@@ -184,6 +192,60 @@ export function FinanceManager() {
       setIncomes((current) => [...current, created]);
     } catch (entryError) {
       setError(entryError instanceof Error ? entryError.message : "Erro ao criar entrada.");
+    }
+  }
+
+  async function handleRepeatPreviousExpenses() {
+    if (!userId || !selectedMonth || !previousMonth) return;
+    try {
+      setLoading(true);
+      const prevExpenses = await fetchExpenses(previousMonth.id);
+      const newExpenses = prevExpenses.map((exp, index) => ({
+        user_id: userId,
+        month_id: selectedMonth.id,
+        description: exp.description,
+        amount: exp.amount,
+        due_date: selectedMonth.period, // Current month's period as base for due date
+        paid: false,
+        notes: exp.notes,
+        sort_order: expenses.length + index,
+      }));
+
+      if (newExpenses.length > 0) {
+        const created = await createExpenses(newExpenses);
+        setExpenses((current) => [...current, ...created]);
+      }
+    } catch (repeatError) {
+      setError(repeatError instanceof Error ? repeatError.message : "Erro ao repetir despesas.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleRepeatPreviousIncomes() {
+    if (!userId || !selectedMonth || !previousMonth) return;
+    try {
+      setLoading(true);
+      const prevIncomes = await fetchIncomes(previousMonth.id);
+      const newIncomes = prevIncomes.map((inc, index) => ({
+        user_id: userId,
+        month_id: selectedMonth.id,
+        description: inc.description,
+        amount: inc.amount,
+        entry_date: selectedMonth.period,
+        received: false,
+        notes: inc.notes,
+        sort_order: incomes.length + index,
+      }));
+
+      if (newIncomes.length > 0) {
+        const created = await createIncomes(newIncomes);
+        setIncomes((current) => [...current, ...created]);
+      }
+    } catch (repeatError) {
+      setError(repeatError instanceof Error ? repeatError.message : "Erro ao repetir entradas.");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -327,10 +389,18 @@ export function FinanceManager() {
           <Card className="rounded-lg shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between gap-3 p-4 pb-3">
               <CardTitle className="text-base font-semibold">Despesas</CardTitle>
-              <Button type="button" size="sm" onClick={() => void handleAddExpense()}>
-                <Plus />
-                Adicionar
-              </Button>
+              <div className="flex gap-2">
+                {previousMonth && (
+                  <Button type="button" variant="outline" size="sm" onClick={() => void handleRepeatPreviousExpenses()}>
+                    <Copy className="h-4 w-4" />
+                    Repetir Mês Anterior
+                  </Button>
+                )}
+                <Button type="button" size="sm" onClick={() => void handleAddExpense()}>
+                  <Plus className="h-4 w-4" />
+                  Adicionar
+                </Button>
+              </div>
             </CardHeader>
             <CardContent className="grid gap-3 p-4 pt-0">
               <div className="grid gap-3 md:grid-cols-3">
@@ -382,10 +452,18 @@ export function FinanceManager() {
           <Card className="rounded-lg shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between gap-3 p-4 pb-3">
               <CardTitle className="text-base font-semibold">Entradas</CardTitle>
-              <Button type="button" size="sm" onClick={() => void handleAddIncome()}>
-                <Plus />
-                Adicionar
-              </Button>
+              <div className="flex gap-2">
+                {previousMonth && (
+                  <Button type="button" variant="outline" size="sm" onClick={() => void handleRepeatPreviousIncomes()}>
+                    <Copy className="h-4 w-4" />
+                    Repetir Mês Anterior
+                  </Button>
+                )}
+                <Button type="button" size="sm" onClick={() => void handleAddIncome()}>
+                  <Plus className="h-4 w-4" />
+                  Adicionar
+                </Button>
+              </div>
             </CardHeader>
             <CardContent className="grid gap-3 p-4 pt-0">
               <div className="grid gap-3 md:grid-cols-3">

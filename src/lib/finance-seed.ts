@@ -934,5 +934,453 @@ export const initialFinanceSeed = [
         "sort_order": 14
       }
     ]
+  },
+  {
+    "sheet": "Março 26",
+    "period": "2026-03-01",
+    "expenses": [
+      {
+        "description": "Condo",
+        "amount": 320.0,
+        "due_date": "2026-03-10",
+        "paid": true,
+        "notes": null,
+        "sort_order": 0
+      },
+      {
+        "description": "Bmg",
+        "amount": 65.0,
+        "due_date": "2026-03-12",
+        "paid": false,
+        "notes": null,
+        "sort_order": 1
+      },
+      {
+        "description": "Light",
+        "amount": 0.0,
+        "due_date": "2026-03-15",
+        "paid": true,
+        "notes": null,
+        "sort_order": 2
+      },
+      {
+        "description": "Mundo Ti",
+        "amount": 99.0,
+        "due_date": "2026-03-15",
+        "paid": true,
+        "notes": null,
+        "sort_order": 3
+      },
+      {
+        "description": "Amil",
+        "amount": 55.0,
+        "due_date": "2026-03-17",
+        "paid": true,
+        "notes": "atrasar",
+        "sort_order": 4
+      },
+      {
+        "description": "Caixa cartão",
+        "amount": 0.0,
+        "due_date": "2026-03-20",
+        "paid": true,
+        "notes": "300",
+        "sort_order": 5
+      },
+      {
+        "description": "Claro",
+        "amount": 51.0,
+        "due_date": "2026-03-20",
+        "paid": true,
+        "notes": "atrasar",
+        "sort_order": 6
+      },
+      {
+        "description": "Tim",
+        "amount": 62.0,
+        "due_date": "2026-03-20",
+        "paid": true,
+        "notes": "atrasar",
+        "sort_order": 7
+      },
+      {
+        "description": "Mãe (WC parcelado)",
+        "amount": 89.0,
+        "due_date": "2026-03-20",
+        "paid": true,
+        "notes": "5x",
+        "sort_order": 8
+      },
+      {
+        "description": "MEI",
+        "amount": 80.0,
+        "due_date": "2026-03-20",
+        "paid": true,
+        "notes": null,
+        "sort_order": 9
+      },
+      {
+        "description": "MP cartão",
+        "amount": 0.0,
+        "due_date": "2026-03-21",
+        "paid": true,
+        "notes": null,
+        "sort_order": 10
+      },
+      {
+        "description": "Caixa ap",
+        "amount": 490.0,
+        "due_date": "2026-03-21",
+        "paid": true,
+        "notes": null,
+        "sort_order": 11
+      },
+      {
+        "description": "Shopee",
+        "amount": 0.0,
+        "due_date": "2026-03-25",
+        "paid": false,
+        "notes": null,
+        "sort_order": 12
+      },
+      {
+        "description": "Naturgy",
+        "amount": 0.0,
+        "due_date": null,
+        "paid": true,
+        "notes": null,
+        "sort_order": 13
+      },
+      {
+        "description": "Mp empréstimo",
+        "amount": 0.0,
+        "due_date": "2026-03-28",
+        "paid": true,
+        "notes": null,
+        "sort_order": 14
+      }
+    ],
+    "incomes": [
+      {
+        "description": "Jogo",
+        "amount": 200.0,
+        "entry_date": "2026-03-01",
+        "received": true,
+        "notes": null,
+        "sort_order": 0
+      },
+      {
+        "description": "Jogo",
+        "amount": 200.0,
+        "entry_date": "2026-03-02",
+        "received": true,
+        "notes": null,
+        "sort_order": 1
+      },
+      {
+        "description": "Salário",
+        "amount": 900.0,
+        "entry_date": "2026-03-05",
+        "received": true,
+        "notes": null,
+        "sort_order": 2
+      },
+      {
+        "description": "jogo",
+        "amount": 200.0,
+        "entry_date": "2026-03-08",
+        "received": true,
+        "notes": null,
+        "sort_order": 3
+      },
+      {
+        "description": "g4f",
+        "amount": 910.0,
+        "entry_date": "2026-03-11",
+        "received": true,
+        "notes": null,
+        "sort_order": 4
+      },
+      {
+        "description": "jogo",
+        "amount": 0.0,
+        "entry_date": "2026-03-11",
+        "received": true,
+        "notes": null,
+        "sort_order": 5
+      }
+    ]
+  },
+  {
+    "sheet": "Abril 26",
+    "period": "2026-04-01",
+    "expenses": [
+      {
+        "description": "Condo",
+        "amount": 320.0,
+        "due_date": "2026-04-10",
+        "paid": true,
+        "notes": null,
+        "sort_order": 0
+      },
+      {
+        "description": "Bmg",
+        "amount": 0.0,
+        "due_date": "2026-04-12",
+        "paid": false,
+        "notes": null,
+        "sort_order": 1
+      },
+      {
+        "description": "Light",
+        "amount": 0.0,
+        "due_date": "2026-04-15",
+        "paid": true,
+        "notes": null,
+        "sort_order": 2
+      },
+      {
+        "description": "Mundo Ti",
+        "amount": 99.0,
+        "due_date": "2026-04-15",
+        "paid": true,
+        "notes": "120",
+        "sort_order": 3
+      },
+      {
+        "description": "Amil",
+        "amount": 55.0,
+        "due_date": "2026-04-17",
+        "paid": true,
+        "notes": null,
+        "sort_order": 4
+      },
+      {
+        "description": "Caixa cartão",
+        "amount": 0.0,
+        "due_date": "2026-04-20",
+        "paid": true,
+        "notes": "700",
+        "sort_order": 5
+      },
+      {
+        "description": "Claro",
+        "amount": 51.0,
+        "due_date": "2026-04-20",
+        "paid": true,
+        "notes": null,
+        "sort_order": 6
+      },
+      {
+        "description": "Tim",
+        "amount": 62.0,
+        "due_date": "2026-04-20",
+        "paid": true,
+        "notes": null,
+        "sort_order": 7
+      },
+      {
+        "description": "Mãe (WC parcelado)",
+        "amount": 89.0,
+        "due_date": "2026-04-20",
+        "paid": false,
+        "notes": "300",
+        "sort_order": 8
+      },
+      {
+        "description": "MEI",
+        "amount": 80.0,
+        "due_date": "2026-04-20",
+        "paid": true,
+        "notes": null,
+        "sort_order": 9
+      },
+      {
+        "description": "MP cartão",
+        "amount": 0.0,
+        "due_date": "2026-04-21",
+        "paid": false,
+        "notes": "130",
+        "sort_order": 10
+      },
+      {
+        "description": "Caixa ap",
+        "amount": 490.0,
+        "due_date": "2026-04-21",
+        "paid": true,
+        "notes": null,
+        "sort_order": 11
+      },
+      {
+        "description": "Shopee",
+        "amount": 0.0,
+        "due_date": "2026-04-25",
+        "paid": false,
+        "notes": null,
+        "sort_order": 12
+      },
+      {
+        "description": "Naturgy",
+        "amount": 60.0,
+        "due_date": null,
+        "paid": false,
+        "notes": "65",
+        "sort_order": 13
+      },
+      {
+        "description": "Mp empréstimo",
+        "amount": 0.0,
+        "due_date": "2026-04-28",
+        "paid": false,
+        "notes": "240",
+        "sort_order": 14
+      }
+    ],
+    "incomes": [
+      {
+        "description": "Jogo",
+        "amount": 200.0,
+        "entry_date": "2026-04-01",
+        "received": true,
+        "notes": null,
+        "sort_order": 0
+      },
+      {
+        "description": "Jogo",
+        "amount": 200.0,
+        "entry_date": "2026-04-05",
+        "received": true,
+        "notes": null,
+        "sort_order": 1
+      },
+      {
+        "description": "Salário",
+        "amount": 900.0,
+        "entry_date": "2026-04-05",
+        "received": true,
+        "notes": null,
+        "sort_order": 2
+      },
+      {
+        "description": "comissão x5",
+        "amount": 100.0,
+        "entry_date": "2026-04-05",
+        "received": true,
+        "notes": null,
+        "sort_order": 3
+      },
+      {
+        "description": "G4F",
+        "amount": 4800.0,
+        "entry_date": "2026-04-07",
+        "received": true,
+        "notes": null,
+        "sort_order": 4
+      },
+      {
+        "description": "comissão 2x Toco",
+        "amount": 100.0,
+        "entry_date": "2026-04-07",
+        "received": true,
+        "notes": null,
+        "sort_order": 5
+      },
+      {
+        "description": "Site Toco",
+        "amount": 500.0,
+        "entry_date": "2026-04-07",
+        "received": true,
+        "notes": null,
+        "sort_order": 6
+      },
+      {
+        "description": "Jogo",
+        "amount": 200.0,
+        "entry_date": "2026-04-11",
+        "received": true,
+        "notes": null,
+        "sort_order": 7
+      },
+      {
+        "description": "Jogo",
+        "amount": 200.0,
+        "entry_date": "2026-04-15",
+        "received": true,
+        "notes": null,
+        "sort_order": 8
+      },
+      {
+        "description": "Site Toco",
+        "amount": 1000.0,
+        "entry_date": "2026-04-15",
+        "received": true,
+        "notes": null,
+        "sort_order": 9
+      },
+      {
+        "description": "Jogo",
+        "amount": 200.0,
+        "entry_date": "2026-04-16",
+        "received": true,
+        "notes": null,
+        "sort_order": 10
+      },
+      {
+        "description": "comissão x 4",
+        "amount": 80.0,
+        "entry_date": "2026-04-16",
+        "received": true,
+        "notes": null,
+        "sort_order": 11
+      },
+      {
+        "description": "Jogo",
+        "amount": 200.0,
+        "entry_date": "2026-04-19",
+        "received": true,
+        "notes": null,
+        "sort_order": 12
+      },
+      {
+        "description": "comissão x5",
+        "amount": 100.0,
+        "entry_date": "2026-04-19",
+        "received": true,
+        "notes": null,
+        "sort_order": 13
+      },
+      {
+        "description": "salário",
+        "amount": 900.0,
+        "entry_date": "2026-04-20",
+        "received": true,
+        "notes": null,
+        "sort_order": 14
+      },
+      {
+        "description": "Jogo",
+        "amount": 200.0,
+        "entry_date": "2026-04-22",
+        "received": true,
+        "notes": null,
+        "sort_order": 15
+      },
+      {
+        "description": "Jogo",
+        "amount": 200.0,
+        "entry_date": "2026-04-26",
+        "received": true,
+        "notes": null,
+        "sort_order": 16
+      },
+      {
+        "description": "celular",
+        "amount": 200.0,
+        "entry_date": null,
+        "received": true,
+        "notes": null,
+        "sort_order": 17
+      }
+    ]
   }
 ] as const;

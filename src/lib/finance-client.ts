@@ -30,20 +30,22 @@ export async function signInAnonymouslyIfNeeded() {
 }
 
 export async function ensureSeedData(userId: string) {
-  const { count, error } = await supabase
+  const { data: existingMonths, error: fetchError } = await supabase
     .from("finance_months")
-    .select("id", { count: "exact", head: true })
+    .select("period")
     .eq("user_id", userId);
 
-  if (error) {
-    throw error;
+  if (fetchError) {
+    throw fetchError;
   }
 
-  if ((count ?? 0) > 0) {
-    return;
-  }
+  const existingPeriods = new Set(existingMonths?.map((m) => m.period) || []);
 
   for (const month of initialFinanceSeed) {
+    if (existingPeriods.has(month.period)) {
+      continue;
+    }
+
     const monthPayload: FinanceMonthInsert = {
       user_id: userId,
       period: month.period,
@@ -165,6 +167,14 @@ export async function createExpense(payload: FinanceExpenseInsert) {
   return data as FinanceExpense;
 }
 
+export async function createExpenses(payloads: FinanceExpenseInsert[]) {
+  const { data, error } = await supabase.from("finance_expenses").insert(payloads).select("*");
+  if (error) {
+    throw error;
+  }
+  return (data ?? []) as FinanceExpense[];
+}
+
 export async function updateExpense(id: string, payload: FinanceExpenseUpdate) {
   const { data, error } = await supabase
     .from("finance_expenses")
@@ -191,6 +201,14 @@ export async function createIncome(payload: FinanceIncomeInsert) {
     throw error;
   }
   return data as FinanceIncome;
+}
+
+export async function createIncomes(payloads: FinanceIncomeInsert[]) {
+  const { data, error } = await supabase.from("finance_incomes").insert(payloads).select("*");
+  if (error) {
+    throw error;
+  }
+  return (data ?? []) as FinanceIncome[];
 }
 
 export async function updateIncome(id: string, payload: FinanceIncomeUpdate) {
