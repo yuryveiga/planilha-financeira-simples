@@ -1045,7 +1045,7 @@ export const initialFinanceSeed = [
       },
       {
         "description": "Naturgy",
-        "amount": 0.0,
+        "amount": 65.0,
         "due_date": null,
         "paid": true,
         "notes": null,
