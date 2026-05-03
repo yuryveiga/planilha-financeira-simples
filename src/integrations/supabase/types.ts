@@ -17,6 +17,7 @@ export type Database = {
       finance_expenses: {
         Row: {
           amount: number
+          category: string | null
           created_at: string
           description: string
           due_date: string | null
@@ -30,6 +31,7 @@ export type Database = {
         }
         Insert: {
           amount?: number
+          category?: string | null
           created_at?: string
           description: string
           due_date?: string | null
@@ -43,6 +45,7 @@ export type Database = {
         }
         Update: {
           amount?: number
+          category?: string | null
           created_at?: string
           description?: string
           due_date?: string | null
@@ -67,6 +70,7 @@ export type Database = {
       finance_incomes: {
         Row: {
           amount: number
+          category: string | null
           created_at: string
           description: string
           entry_date: string | null
@@ -80,6 +84,7 @@ export type Database = {
         }
         Insert: {
           amount?: number
+          category?: string | null
           created_at?: string
           description: string
           entry_date?: string | null
@@ -93,6 +98,7 @@ export type Database = {
         }
         Update: {
           amount?: number
+          category?: string | null
           created_at?: string
           description?: string
           entry_date?: string | null
@@ -118,6 +124,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          monthly_budget: number
           notes: string | null
           period: string
           updated_at: string
@@ -126,6 +133,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          monthly_budget?: number
           notes?: string | null
           period: string
           updated_at?: string
@@ -134,6 +142,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          monthly_budget?: number
           notes?: string | null
           period?: string
           updated_at?: string
