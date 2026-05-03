@@ -1,10 +1,8 @@
-import { createStartHandler } from '@tanstack/react-start/client'
+import { hydrateRoot } from 'react-dom/client'
+import { StartClient } from '@tanstack/react-start/client'
 import { getRouter } from './router'
 
-const router = getRouter()
+// Initialize the router
+getRouter()
 
-const handler = createStartHandler({
-  router,
-})
-
-handler()
+hydrateRoot(document, <StartClient />)
