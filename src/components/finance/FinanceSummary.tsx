@@ -17,7 +17,7 @@ export function FinanceSummary({ summary }: FinanceSummaryProps) {
     { label: "Despesas", value: formatCurrency(summary.totalExpenses) },
     { label: "Entradas", value: formatCurrency(summary.totalIncome) },
     { label: "Pago", value: formatCurrency(summary.totalPaid) },
-    { label: "Recebido", formatCurrency(summary.totalReceived) },
+    { label: "Recebido", value: formatCurrency(summary.totalReceived) },
     { label: "Saldo", value: formatCurrency(summary.balance) },
     { label: "Pendências", value: String(summary.pending) },
   ];
