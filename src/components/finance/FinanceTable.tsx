@@ -1,23 +1,21 @@
-import { Copy, Plus, Trash2 } from "lucide-react";
+import { Copy, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
-  TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { isValidDate, parseAmount, sanitizeText, sanitizeNotes } from "@/lib/finance-utils";
+import { FinanceTableRow } from "./FinanceTableRow";
 
 interface Entry {
   id: string;
   description: string;
   amount: number;
   notes?: string | null;
+  category?: string | null;
   [key: string]: any;
 }
 
@@ -43,110 +41,68 @@ export function FinanceTable<T extends Entry>({
   type,
 }: FinanceTableProps<T>) {
   const isExpense = type === "expense";
-  const dateKey = isExpense ? "due_date" : "entry_date";
-  const statusKey = isExpense ? "paid" : "received";
 
   return (
-    <Card className="rounded-lg shadow-sm border-none bg-card/50 backdrop-blur-md">
-      <CardHeader className="flex flex-row items-center justify-between gap-3 p-4 pb-3">
-        <CardTitle className="text-base font-semibold">{title}</CardTitle>
+    <Card className="rounded-xl shadow-sm border-none bg-card/40 backdrop-blur-xl ring-1 ring-white/10 overflow-hidden">
+      <CardHeader className="flex flex-row items-center justify-between gap-3 p-5 pb-4 bg-white/5">
+        <CardTitle className="text-base font-bold tracking-tight">{title}</CardTitle>
         <div className="flex gap-2">
           {hasPreviousMonth && onRepeatPrevious && (
-            <Button type="button" variant="outline" size="sm" onClick={onRepeatPrevious}>
-              <Copy className="h-4 w-4" />
-              Repetir Mês Anterior
+            <Button 
+              type="button" 
+              variant="outline" 
+              size="sm" 
+              onClick={onRepeatPrevious}
+              className="h-8 text-xs font-medium bg-white/5 hover:bg-white/10 border-white/10"
+            >
+              <Copy className="h-3.5 w-3.5 mr-1.5 opacity-70" />
+              Importar Mês Anterior
             </Button>
           )}
-          <Button type="button" size="sm" onClick={onAdd}>
-            <Plus className="h-4 w-4" />
-            Adicionar
+          <Button 
+            type="button" 
+            size="sm" 
+            onClick={onAdd}
+            className="h-8 text-xs font-semibold bg-primary/90 hover:bg-primary shadow-lg shadow-primary/20"
+          >
+            <Plus className="h-4 w-4 mr-1" />
+            Novo
           </Button>
         </div>
       </CardHeader>
-      <CardContent className="grid gap-3 p-4 pt-0">
-        <div className="overflow-hidden rounded-lg border">
+      <CardContent className="p-0">
+        <div className="overflow-x-auto">
           <Table>
-            <TableHeader>
-              <TableRow>
-                {isExpense ? null : <TableHead>Data</TableHead>}
-                <TableHead>Descrição</TableHead>
-                <TableHead>Categoria</TableHead>
-                <TableHead>Valor</TableHead>
-                {isExpense ? <TableHead>Vencimento</TableHead> : null}
-                <TableHead>{isExpense ? "Pago" : "Recebido"}</TableHead>
-                <TableHead>Obs.</TableHead>
-                <TableHead className="w-12" />
+            <TableHeader className="bg-white/5 pointer-events-none">
+              <TableRow className="hover:bg-transparent border-white/5">
+                {!isExpense && <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">Data</TableHead>}
+                <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">Descrição</TableHead>
+                <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">Categoria</TableHead>
+                <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">Valor</TableHead>
+                {isExpense && <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">Vencimento</TableHead>}
+                <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10 text-center">{isExpense ? "Pago" : "Recebido"}</TableHead>
+                <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">Obs.</TableHead>
+                <TableHead className="w-10 h-10" />
               </TableRow>
             </TableHeader>
             <TableBody>
-              {entries.map((entry) => (
-                <TableRow key={entry.id}>
-                  {!isExpense && (
-                    <TableCell>
-                      <Input 
-                        type="date" 
-                        value={entry[dateKey] ?? ""} 
-                        onChange={(e) => onUpdate(entry.id, { [dateKey]: isValidDate(e.target.value) ? e.target.value : null } as any)} 
-                      />
-                    </TableCell>
-                  )}
-                  <TableCell>
-                    <Input 
-                      value={entry.description} 
-                      onChange={(e) => onUpdate(entry.id, { description: sanitizeText(e.target.value) || (isExpense ? "Despesa" : "Entrada") } as any)} 
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <select
-                      className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-xs shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                      value={entry.category ?? ""}
-                      onChange={(e) => onUpdate(entry.id, { category: e.target.value || null } as any)}
-                    >
-                      <option value="">Sem categoria</option>
-                      <option value="Alimentação">Alimentação</option>
-                      <option value="Transporte">Transporte</option>
-                      <option value="Lazer">Lazer</option>
-                      <option value="Aluguel">Aluguel</option>
-                      <option value="Saúde">Saúde</option>
-                      <option value="Educação">Educação</option>
-                      <option value="Trabalho">Trabalho</option>
-                      <option value="Outros">Outros</option>
-                    </select>
-                  </TableCell>
-                  <TableCell>
-                    <Input 
-                      value={String(entry.amount)} 
-                      onChange={(e) => onUpdate(entry.id, { amount: parseAmount(e.target.value) } as any)} 
-                    />
-                  </TableCell>
-                  {isExpense && (
-                    <TableCell>
-                      <Input 
-                        type="date" 
-                        value={entry[dateKey] ?? ""} 
-                        onChange={(e) => onUpdate(entry.id, { [dateKey]: isValidDate(e.target.value) ? e.target.value : null } as any)} 
-                      />
-                    </TableCell>
-                  )}
-                  <TableCell>
-                    <Checkbox 
-                      checked={entry[statusKey]} 
-                      onCheckedChange={(checked) => onUpdate(entry.id, { [statusKey]: checked === true } as any)} 
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <Input 
-                      value={entry.notes ?? ""} 
-                      onChange={(e) => onUpdate(entry.id, { notes: sanitizeNotes(e.target.value) || null } as any)} 
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <Button type="button" variant="ghost" size="icon" onClick={() => onDelete(entry.id)}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+              {entries.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="h-24 text-center text-muted-foreground/50 text-sm italic">
+                    Nenhum registro encontrado
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                entries.map((entry) => (
+                  <FinanceTableRow 
+                    key={entry.id} 
+                    entry={entry} 
+                    type={type} 
+                    onUpdate={onUpdate} 
+                    onDelete={onDelete} 
+                  />
+                ))
+              )}
             </TableBody>
           </Table>
         </div>

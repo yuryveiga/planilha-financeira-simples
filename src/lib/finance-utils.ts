@@ -12,6 +12,19 @@ export type FinanceExpenseUpdate = TablesUpdate<"finance_expenses">;
 export type FinanceIncomeUpdate = TablesUpdate<"finance_incomes">;
 export type FinanceMonthUpdate = TablesUpdate<"finance_months">;
 
+export const FINANCE_CATEGORIES = [
+  "Alimentação",
+  "Transporte",
+  "Lazer",
+  "Aluguel",
+  "Saúde",
+  "Educação",
+  "Trabalho",
+  "Outros",
+] as const;
+
+export type FinanceCategory = (typeof FINANCE_CATEGORIES)[number];
+
 export function formatCurrency(value: number) {
   return new Intl.NumberFormat("pt-BR", {
     style: "currency",
@@ -88,7 +101,8 @@ export function exportToCSV(filename: string, rows: any[]) {
     ...rows.map(row => Object.values(row).map(value => `"${value}"`).join(","))
   ].join("\n");
 
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  // Add BOM for UTF-8 Excel support
+  const blob = new Blob(["\ufeff", csvContent], { type: "text/csv;charset=utf-8;" });
   const link = document.createElement("a");
   const url = URL.createObjectURL(blob);
   link.setAttribute("href", url);

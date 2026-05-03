@@ -11,7 +11,9 @@ import {
   signInAnonymouslyIfNeeded, 
   updateExpense, 
   updateFinanceMonth, 
-  updateIncome 
+  updateIncome,
+  createExpenses,
+  createIncomes
 } from "@/lib/finance-client";
 import { FinanceExpenseUpdate, FinanceIncomeUpdate, FinanceMonthUpdate, sanitizeNotes } from "@/lib/finance-utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -109,6 +111,24 @@ export function useFinance() {
       queryClient.invalidateQueries({ queryKey: ["finance-entries", variables.monthId] }),
   });
 
+  const createExpensesBatchMutation = useMutation({
+    mutationFn: createExpenses,
+    onSuccess: (_, variables) => {
+      if (variables.length > 0) {
+        queryClient.invalidateQueries({ queryKey: ["finance-entries", variables[0].month_id] });
+      }
+    },
+  });
+
+  const createIncomesBatchMutation = useMutation({
+    mutationFn: createIncomes,
+    onSuccess: (_, variables) => {
+      if (variables.length > 0) {
+        queryClient.invalidateQueries({ queryKey: ["finance-entries", variables[0].month_id] });
+      }
+    },
+  });
+
   return {
     userId,
     months,
@@ -123,6 +143,8 @@ export function useFinance() {
       createIncome: createIncomeMutation,
       updateIncome: updateIncomeMutation,
       deleteIncome: deleteIncomeMutation,
+      createExpensesBatch: createExpensesBatchMutation,
+      createIncomesBatch: createIncomesBatchMutation,
     }
   };
 }

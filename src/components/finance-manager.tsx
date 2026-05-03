@@ -93,9 +93,7 @@ export function FinanceManager() {
       sort_order: (entries?.expenses.length || 0) + index,
     }));
     if (newExpenses.length > 0) {
-      await createExpenses(newExpenses);
-      // React Query will automatically refetch due to invalidation in mutateAsync (if we used it)
-      // Since we are calling the client directly here to batch, we should manually invalidate
+      await mutations.createExpensesBatch.mutateAsync(newExpenses);
     }
   };
 
@@ -113,7 +111,7 @@ export function FinanceManager() {
       sort_order: (entries?.incomes.length || 0) + index,
     }));
     if (newIncomes.length > 0) {
-      await createIncomes(newIncomes);
+      await mutations.createIncomesBatch.mutateAsync(newIncomes);
     }
   };
 
