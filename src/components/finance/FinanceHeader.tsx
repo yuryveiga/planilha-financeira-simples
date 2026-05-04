@@ -1,7 +1,8 @@
+import { Link } from "@tanstack/react-router";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Download } from "lucide-react";
+import { Download, BarChart3 } from "lucide-react";
 import { toMonthInputValue } from "@/lib/finance-utils";
 
 interface FinanceHeaderProps {
@@ -28,6 +29,12 @@ export function FinanceHeader({ selectedPeriod, onMonthChange, onExport }: Finan
             onChange={(event) => onMonthChange(event.target.value)}
           />
         </div>
+        <Button asChild variant="outline">
+          <Link to="/dashboard">
+            <BarChart3 className="h-4 w-4" />
+            Dashboard anual
+          </Link>
+        </Button>
         <Button variant="outline" onClick={onExport} disabled={!selectedPeriod}>
           <Download className="h-4 w-4" />
           Exportar
