@@ -138,7 +138,7 @@ export function FinanceManager() {
         <FinanceCharts 
           expenses={entries?.expenses || []} 
           incomes={entries?.incomes || []} 
-          monthlyBudget={selectedMonth?.monthly_budget}
+          monthlyBudget={selectedMonth?.monthly_budget ?? undefined}
         />
 
         {selectedMonth && (
