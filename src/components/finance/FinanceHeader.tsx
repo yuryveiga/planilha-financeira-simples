@@ -1,8 +1,10 @@
 import { Link } from "@tanstack/react-router";
+import { useIsMutating } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Download, BarChart3 } from "lucide-react";
+import { Download, BarChart3, Save, Check, Loader2 } from "lucide-react";
 import { toMonthInputValue } from "@/lib/finance-utils";
 
 interface FinanceHeaderProps {
@@ -12,15 +14,40 @@ interface FinanceHeaderProps {
 }
 
 export function FinanceHeader({ selectedPeriod, onMonthChange, onExport }: FinanceHeaderProps) {
+  const isMutating = useIsMutating();
+  const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
+  const [wasMutating, setWasMutating] = useState(false);
+
+  useEffect(() => {
+    if (isMutating > 0) {
+      setWasMutating(true);
+    } else if (wasMutating) {
+      setLastSavedAt(new Date());
+      setWasMutating(false);
+    }
+  }, [isMutating, wasMutating]);
+
+  const handleSaveNow = () => {
+    window.dispatchEvent(new Event("finance:save"));
+  };
+
+  const status = isMutating > 0
+    ? { icon: <Loader2 className="h-3.5 w-3.5 animate-spin" />, text: "Salvando..." }
+    : lastSavedAt
+    ? { icon: <Check className="h-3.5 w-3.5 text-emerald-500" />, text: `Salvo ${lastSavedAt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` }
+    : { icon: <Check className="h-3.5 w-3.5 text-muted-foreground/50" />, text: "Tudo salvo" };
+
   return (
     <header className="flex flex-col gap-4 border-b pb-4 md:flex-row md:items-end md:justify-between">
       <div className="space-y-1">
         <h1 className="text-3xl font-semibold text-foreground">Gerenciador financeiro</h1>
-        <p className="text-sm text-muted-foreground">Controle mensal simples, editável e salvo na nuvem.</p>
+        <p className="text-sm text-muted-foreground">
+          Salvamento automático a cada 10 segundos · também ao sair do campo.
+        </p>
       </div>
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-        <div className="grid gap-2 sm:min-w-56">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:flex-wrap">
+        <div className="grid gap-2 sm:min-w-48">
           <Label htmlFor="month-selector">Mês</Label>
           <Input
             id="month-selector"
@@ -28,6 +55,16 @@ export function FinanceHeader({ selectedPeriod, onMonthChange, onExport }: Finan
             value={selectedPeriod ? toMonthInputValue(selectedPeriod) : ""}
             onChange={(event) => onMonthChange(event.target.value)}
           />
+        </div>
+        <div className="flex items-center gap-2">
+          <Button onClick={handleSaveNow} className="gap-1.5">
+            <Save className="h-4 w-4" />
+            Salvar agora
+          </Button>
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground min-w-32">
+            {status.icon}
+            <span>{status.text}</span>
+          </div>
         </div>
         <Button asChild variant="outline">
           <Link to="/dashboard">
