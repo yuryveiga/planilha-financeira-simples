@@ -126,7 +126,7 @@ export function useFinance() {
     onMutate: async ({ id, monthId, payload }) => {
       await queryClient.cancelQueries({ queryKey: ["finance-entries", monthId] });
       const prev = queryClient.getQueryData<any>(["finance-entries", monthId]);
-      queryClient.setQueryData<any>(["finance-entries", monthId], (old) =>
+      queryClient.setQueryData<any>(["finance-entries", monthId], (old: any) =>
         old
           ? { ...old, incomes: old.incomes.map((i: any) => (i.id === id ? { ...i, ...payload } : i)) }
           : old,
