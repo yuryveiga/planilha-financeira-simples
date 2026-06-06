@@ -66,7 +66,10 @@ export function parseAmount(value: string | number) {
     return Number.isFinite(value) ? Number(value.toFixed(2)) : 0;
   }
 
-  const normalized = value.replace(/\./g, "").replace(",", ".").replace(/[^\d.-]/g, "");
+  const normalized = value
+    .replace(/\./g, "")
+    .replace(",", ".")
+    .replace(/[^\d.-]/g, "");
   const parsed = Number(normalized);
   return Number.isFinite(parsed) ? Number(parsed.toFixed(2)) : 0;
 }
@@ -80,7 +83,8 @@ export function getExpenseSummary(expenses: FinanceExpense[], incomes: FinanceIn
   const totalIncome = incomes.reduce((sum, item) => sum + item.amount, 0);
   const totalPaid = expenses.reduce((sum, item) => sum + (item.paid ? item.amount : 0), 0);
   const totalReceived = incomes.reduce((sum, item) => sum + (item.received ? item.amount : 0), 0);
-  const pending = expenses.filter((item) => !item.paid).length + incomes.filter((item) => !item.received).length;
+  const pending =
+    expenses.filter((item) => !item.paid).length + incomes.filter((item) => !item.received).length;
 
   return {
     totalExpenses,
@@ -94,11 +98,15 @@ export function getExpenseSummary(expenses: FinanceExpense[], incomes: FinanceIn
 
 export function exportToCSV(filename: string, rows: any[]) {
   if (!rows.length) return;
-  
+
   const headers = Object.keys(rows[0]).join(",");
   const csvContent = [
     headers,
-    ...rows.map(row => Object.values(row).map(value => `"${value}"`).join(","))
+    ...rows.map((row) =>
+      Object.values(row)
+        .map((value) => `"${value}"`)
+        .join(","),
+    ),
   ].join("\n");
 
   // Add BOM for UTF-8 Excel support

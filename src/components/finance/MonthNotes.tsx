@@ -23,8 +23,12 @@ export function MonthNotes({ period, initialNotes, initialBudget, onSave }: Mont
   const dirty = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => { notesRef.current = notes; }, [notes]);
-  useEffect(() => { budgetRef.current = budget; }, [budget]);
+  useEffect(() => {
+    notesRef.current = notes;
+  }, [notes]);
+  useEffect(() => {
+    budgetRef.current = budget;
+  }, [budget]);
 
   // Sync from server only when no pending edits
   useEffect(() => {
@@ -37,7 +41,10 @@ export function MonthNotes({ period, initialNotes, initialBudget, onSave }: Mont
   const flush = useCallback(() => {
     if (!dirty.current) return;
     dirty.current = false;
-    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+    if (timer.current) {
+      clearTimeout(timer.current);
+      timer.current = null;
+    }
     void onSave(notesRef.current, budgetRef.current);
   }, [onSave]);
 
@@ -72,7 +79,10 @@ export function MonthNotes({ period, initialNotes, initialBudget, onSave }: Mont
               id="month-budget"
               type="number"
               value={budget}
-              onChange={(event) => { setBudget(Number(event.target.value)); schedule(); }}
+              onChange={(event) => {
+                setBudget(Number(event.target.value));
+                schedule();
+              }}
               onBlur={flush}
               placeholder="Ex: 2000"
             />
@@ -82,7 +92,10 @@ export function MonthNotes({ period, initialNotes, initialBudget, onSave }: Mont
             <Textarea
               id="month-notes"
               value={notes}
-              onChange={(event) => { setNotes(event.target.value); schedule(); }}
+              onChange={(event) => {
+                setNotes(event.target.value);
+                schedule();
+              }}
               onBlur={flush}
               placeholder="Anotações gerais do mês"
             />

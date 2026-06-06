@@ -31,11 +31,15 @@ export function FinanceHeader({ selectedPeriod, onMonthChange, onExport }: Finan
     window.dispatchEvent(new Event("finance:save"));
   };
 
-  const status = isMutating > 0
-    ? { icon: <Loader2 className="h-3.5 w-3.5 animate-spin" />, text: "Salvando..." }
-    : lastSavedAt
-    ? { icon: <Check className="h-3.5 w-3.5 text-emerald-500" />, text: `Salvo ${lastSavedAt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` }
-    : { icon: <Check className="h-3.5 w-3.5 text-muted-foreground/50" />, text: "Tudo salvo" };
+  const status =
+    isMutating > 0
+      ? { icon: <Loader2 className="h-3.5 w-3.5 animate-spin" />, text: "Salvando..." }
+      : lastSavedAt
+        ? {
+            icon: <Check className="h-3.5 w-3.5 text-emerald-500" />,
+            text: `Salvo ${lastSavedAt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`,
+          }
+        : { icon: <Check className="h-3.5 w-3.5 text-muted-foreground/50" />, text: "Tudo salvo" };
 
   return (
     <header className="flex flex-col gap-4 border-b pb-4 md:flex-row md:items-end md:justify-between">

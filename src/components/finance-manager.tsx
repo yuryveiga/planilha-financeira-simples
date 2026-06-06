@@ -6,18 +6,18 @@ import { FinanceCharts } from "./finance/FinanceCharts";
 import { FinanceTable } from "./finance/FinanceTable";
 import { MonthNotes } from "./finance/MonthNotes";
 import { useFinance } from "@/hooks/use-finance";
-import { 
-  getExpenseSummary, 
-  toMonthStart, 
+import {
+  getExpenseSummary,
+  toMonthStart,
   adjustDateToMonth,
-  exportToCSV
+  exportToCSV,
 } from "@/lib/finance-utils";
-import { 
-  ensureSeedData, 
-  fetchExpenses, 
-  fetchIncomes, 
-  createExpenses, 
-  createIncomes 
+import {
+  ensureSeedData,
+  fetchExpenses,
+  fetchIncomes,
+  createExpenses,
+  createIncomes,
 } from "@/lib/finance-client";
 
 export function FinanceManager() {
@@ -40,7 +40,7 @@ export function FinanceManager() {
 
   const selectedMonth = useMemo(
     () => months.find((m) => m.period === selectedPeriod) ?? null,
-    [months, selectedPeriod]
+    [months, selectedPeriod],
   );
 
   const previousMonth = useMemo(() => {
@@ -51,9 +51,9 @@ export function FinanceManager() {
 
   const { data: entries, isLoading: isEntriesLoading } = useMonthEntries(selectedMonth?.id);
 
-  const summary = useMemo(() => 
-    getExpenseSummary(entries?.expenses || [], entries?.incomes || []), 
-    [entries]
+  const summary = useMemo(
+    () => getExpenseSummary(entries?.expenses || [], entries?.incomes || []),
+    [entries],
   );
 
   if (isLoading) {
@@ -70,10 +70,10 @@ export function FinanceManager() {
     if (existing) {
       setSelectedPeriod(existing.period);
     } else if (userId) {
-      const created = await mutations.createMonth.mutateAsync({ 
-        user_id: userId, 
-        period, 
-        notes: null 
+      const created = await mutations.createMonth.mutateAsync({
+        user_id: userId,
+        period,
+        notes: null,
       });
       setSelectedPeriod(created.period);
     }
@@ -118,8 +118,22 @@ export function FinanceManager() {
   const handleExport = () => {
     if (!selectedMonth || !entries) return;
     const data = [
-      ...entries.expenses.map(e => ({ Tipo: "Despesa", Descrição: e.description, Valor: e.amount, Data: e.due_date, Pago: e.paid ? "Sim" : "Não", Notas: e.notes })),
-      ...entries.incomes.map(i => ({ Tipo: "Entrada", Descrição: i.description, Valor: i.amount, Data: i.entry_date, Recebido: i.received ? "Sim" : "Não", Notas: i.notes }))
+      ...entries.expenses.map((e) => ({
+        Tipo: "Despesa",
+        Descrição: e.description,
+        Valor: e.amount,
+        Data: e.due_date,
+        Pago: e.paid ? "Sim" : "Não",
+        Notas: e.notes,
+      })),
+      ...entries.incomes.map((i) => ({
+        Tipo: "Entrada",
+        Descrição: i.description,
+        Valor: i.amount,
+        Data: i.entry_date,
+        Recebido: i.received ? "Sim" : "Não",
+        Notas: i.notes,
+      })),
     ];
     exportToCSV(`financeiro-${selectedPeriod}.csv`, data);
   };
@@ -127,26 +141,32 @@ export function FinanceManager() {
   return (
     <main className="min-h-screen bg-background">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 md:px-6">
-        <FinanceHeader 
-          selectedPeriod={selectedPeriod} 
-          onMonthChange={handleMonthChange} 
+        <FinanceHeader
+          selectedPeriod={selectedPeriod}
+          onMonthChange={handleMonthChange}
           onExport={handleExport}
         />
 
         <FinanceSummary summary={summary} />
 
-        <FinanceCharts 
-          expenses={entries?.expenses || []} 
-          incomes={entries?.incomes || []} 
+        <FinanceCharts
+          expenses={entries?.expenses || []}
+          incomes={entries?.incomes || []}
           monthlyBudget={selectedMonth?.monthly_budget ?? undefined}
         />
 
         {selectedMonth && (
-          <MonthNotes 
+          <MonthNotes
             period={selectedMonth.period}
             initialNotes={selectedMonth.notes || ""}
             initialBudget={selectedMonth.monthly_budget || 0}
-            onSave={(notes, budget) => mutations.updateMonth.mutateAsync({ id: selectedMonth.id, notes, monthly_budget: budget })}
+            onSave={(notes, budget) =>
+              mutations.updateMonth.mutateAsync({
+                id: selectedMonth.id,
+                notes,
+                monthly_budget: budget,
+              })
+            }
             disabled={mutations.updateMonth.isPending}
           />
         )}
@@ -157,25 +177,35 @@ export function FinanceManager() {
             type="expense"
             entries={entries?.expenses || []}
             hasPreviousMonth={!!previousMonth}
-            onAdd={() => userId && selectedMonth && mutations.createExpense.mutate({
-              user_id: userId,
-              month_id: selectedMonth.id,
-              description: "Nova despesa",
-              amount: 0,
-              due_date: selectedMonth.period,
-              paid: false,
-              notes: null,
-              sort_order: entries?.expenses.length || 0,
-            })}
-            onUpdate={(id, payload) => selectedMonth && mutations.updateExpense.mutate({ 
-              id, 
-              monthId: selectedMonth.id, 
-              payload 
-            })}
-            onDelete={(id) => selectedMonth && mutations.deleteExpense.mutate({ 
-              id, 
-              monthId: selectedMonth.id 
-            })}
+            onAdd={() =>
+              userId &&
+              selectedMonth &&
+              mutations.createExpense.mutate({
+                user_id: userId,
+                month_id: selectedMonth.id,
+                description: "Nova despesa",
+                amount: 0,
+                due_date: selectedMonth.period,
+                paid: false,
+                notes: null,
+                sort_order: entries?.expenses.length || 0,
+              })
+            }
+            onUpdate={(id, payload) =>
+              selectedMonth &&
+              mutations.updateExpense.mutate({
+                id,
+                monthId: selectedMonth.id,
+                payload,
+              })
+            }
+            onDelete={(id) =>
+              selectedMonth &&
+              mutations.deleteExpense.mutate({
+                id,
+                monthId: selectedMonth.id,
+              })
+            }
             onRepeatPrevious={handleRepeatPreviousExpenses}
           />
 
@@ -184,25 +214,35 @@ export function FinanceManager() {
             type="income"
             entries={entries?.incomes || []}
             hasPreviousMonth={!!previousMonth}
-            onAdd={() => userId && selectedMonth && mutations.createIncome.mutate({
-              user_id: userId,
-              month_id: selectedMonth.id,
-              description: "Nova entrada",
-              amount: 0,
-              entry_date: selectedMonth.period,
-              received: false,
-              notes: null,
-              sort_order: entries?.incomes.length || 0,
-            })}
-            onUpdate={(id, payload) => selectedMonth && mutations.updateIncome.mutate({ 
-              id, 
-              monthId: selectedMonth.id, 
-              payload 
-            })}
-            onDelete={(id) => selectedMonth && mutations.deleteIncome.mutate({ 
-              id, 
-              monthId: selectedMonth.id 
-            })}
+            onAdd={() =>
+              userId &&
+              selectedMonth &&
+              mutations.createIncome.mutate({
+                user_id: userId,
+                month_id: selectedMonth.id,
+                description: "Nova entrada",
+                amount: 0,
+                entry_date: selectedMonth.period,
+                received: false,
+                notes: null,
+                sort_order: entries?.incomes.length || 0,
+              })
+            }
+            onUpdate={(id, payload) =>
+              selectedMonth &&
+              mutations.updateIncome.mutate({
+                id,
+                monthId: selectedMonth.id,
+                payload,
+              })
+            }
+            onDelete={(id) =>
+              selectedMonth &&
+              mutations.deleteIncome.mutate({
+                id,
+                monthId: selectedMonth.id,
+              })
+            }
             onRepeatPrevious={handleRepeatPreviousIncomes}
           />
         </section>

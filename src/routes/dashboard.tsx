@@ -54,8 +54,18 @@ export const Route = createFileRoute("/dashboard")({
 });
 
 const MONTH_LABELS = [
-  "Jan", "Fev", "Mar", "Abr", "Mai", "Jun",
-  "Jul", "Ago", "Set", "Out", "Nov", "Dez",
+  "Jan",
+  "Fev",
+  "Mar",
+  "Abr",
+  "Mai",
+  "Jun",
+  "Jul",
+  "Ago",
+  "Set",
+  "Out",
+  "Nov",
+  "Dez",
 ];
 
 const PIE_COLORS = [
@@ -92,10 +102,7 @@ function DashboardPage() {
   }, [availableYears, selectedYear]);
 
   const yearMonths = useMemo(
-    () =>
-      months.filter(
-        (m) => new Date(`${m.period}T12:00:00`).getFullYear() === selectedYear,
-      ),
+    () => months.filter((m) => new Date(`${m.period}T12:00:00`).getFullYear() === selectedYear),
     [months, selectedYear],
   );
 
@@ -154,17 +161,9 @@ function DashboardPage() {
   const totals = useMemo(() => {
     const totalExpenses = expenses.reduce((s, e) => s + Number(e.amount), 0);
     const totalIncomes = incomes.reduce((s, e) => s + Number(e.amount), 0);
-    const totalPaid = expenses.reduce(
-      (s, e) => s + (e.paid ? Number(e.amount) : 0),
-      0,
-    );
-    const totalReceived = incomes.reduce(
-      (s, e) => s + (e.received ? Number(e.amount) : 0),
-      0,
-    );
-    const monthsWithData = monthlySeries.filter(
-      (m) => m.despesas > 0 || m.entradas > 0,
-    ).length;
+    const totalPaid = expenses.reduce((s, e) => s + (e.paid ? Number(e.amount) : 0), 0);
+    const totalReceived = incomes.reduce((s, e) => s + (e.received ? Number(e.amount) : 0), 0);
+    const monthsWithData = monthlySeries.filter((m) => m.despesas > 0 || m.entradas > 0).length;
     return {
       totalExpenses,
       totalIncomes,

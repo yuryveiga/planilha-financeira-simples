@@ -90,7 +90,6 @@ export function FinanceTableRow({ entry, type, onUpdate, onDelete }: FinanceTabl
       flush();
       if (timer.current) clearTimeout(timer.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flush]);
 
   const inputCls =
@@ -116,7 +115,8 @@ export function FinanceTableRow({ entry, type, onUpdate, onDelete }: FinanceTabl
           value={local.description ?? ""}
           onChange={(e) => change({ description: e.target.value })}
           onBlur={() => {
-            const cleaned = sanitizeText(local.description ?? "") || (isExpense ? "Despesa" : "Entrada");
+            const cleaned =
+              sanitizeText(local.description ?? "") || (isExpense ? "Despesa" : "Entrada");
             if (cleaned !== local.description) change({ description: cleaned });
             flush();
           }}
@@ -134,7 +134,9 @@ export function FinanceTableRow({ entry, type, onUpdate, onDelete }: FinanceTabl
           <SelectContent>
             <SelectItem value="none">Sem categoria</SelectItem>
             {FINANCE_CATEGORIES.map((cat) => (
-              <SelectItem key={cat} value={cat}>{cat}</SelectItem>
+              <SelectItem key={cat} value={cat}>
+                {cat}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>

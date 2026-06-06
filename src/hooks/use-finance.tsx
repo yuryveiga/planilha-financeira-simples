@@ -1,21 +1,26 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { 
-  createExpense, 
-  createFinanceMonth, 
-  createIncome, 
-  deleteExpense, 
-  deleteIncome, 
-  fetchExpenses, 
-  fetchFinanceMonths, 
-  fetchIncomes, 
-  signInAnonymouslyIfNeeded, 
-  updateExpense, 
-  updateFinanceMonth, 
+import {
+  createExpense,
+  createFinanceMonth,
+  createIncome,
+  deleteExpense,
+  deleteIncome,
+  fetchExpenses,
+  fetchFinanceMonths,
+  fetchIncomes,
+  signInAnonymouslyIfNeeded,
+  updateExpense,
+  updateFinanceMonth,
   updateIncome,
   createExpenses,
-  createIncomes
+  createIncomes,
 } from "@/lib/finance-client";
-import { FinanceExpenseUpdate, FinanceIncomeUpdate, FinanceMonthUpdate, sanitizeNotes } from "@/lib/finance-utils";
+import {
+  FinanceExpenseUpdate,
+  FinanceIncomeUpdate,
+  FinanceMonthUpdate,
+  sanitizeNotes,
+} from "@/lib/finance-utils";
 import { supabase } from "@/integrations/supabase/client";
 
 export function useFinance() {
@@ -38,7 +43,7 @@ export function useFinance() {
   });
 
   // 3. Current Month Context (State managed outside or via URL/Search Params)
-  // For simplicity in refactor, we'll keep the selectedPeriod logic in the component 
+  // For simplicity in refactor, we'll keep the selectedPeriod logic in the component
   // but provide helpers here.
 
   // 4. Fetch Entries
@@ -63,10 +68,22 @@ export function useFinance() {
   });
 
   const updateMonthMutation = useMutation({
-    mutationFn: async ({ id, notes, monthly_budget }: { id: string; notes: string; monthly_budget: number }) => {
+    mutationFn: async ({
+      id,
+      notes,
+      monthly_budget,
+    }: {
+      id: string;
+      notes: string;
+      monthly_budget: number;
+    }) => {
       const { error } = await supabase
         .from("finance_months")
-        .update({ notes: sanitizeNotes(notes), monthly_budget, updated_at: new Date().toISOString() })
+        .update({
+          notes: sanitizeNotes(notes),
+          monthly_budget,
+          updated_at: new Date().toISOString(),
+        })
         .eq("id", id);
       if (error) throw error;
     },
@@ -74,7 +91,11 @@ export function useFinance() {
       await queryClient.cancelQueries({ queryKey: ["finance-months", userId] });
       const prev = queryClient.getQueryData<any[]>(["finance-months", userId]);
       queryClient.setQueryData<any[]>(["finance-months", userId], (old) =>
-        old ? old.map((m) => (m.id === id ? { ...m, notes: sanitizeNotes(notes), monthly_budget } : m)) : old,
+        old
+          ? old.map((m) =>
+              m.id === id ? { ...m, notes: sanitizeNotes(notes), monthly_budget } : m,
+            )
+          : old,
       );
       return { prev };
     },
@@ -96,9 +117,11 @@ export function useFinance() {
       await queryClient.cancelQueries({ queryKey: ["finance-entries", monthId] });
       const prev = queryClient.getQueryData<any>(["finance-entries", monthId]);
       queryClient.setQueryData<any>(["finance-entries", monthId], (old: any) =>
-
         old
-          ? { ...old, expenses: old.expenses.map((e: any) => (e.id === id ? { ...e, ...payload } : e)) }
+          ? {
+              ...old,
+              expenses: old.expenses.map((e: any) => (e.id === id ? { ...e, ...payload } : e)),
+            }
           : old,
       );
       return { prev };
@@ -128,7 +151,10 @@ export function useFinance() {
       const prev = queryClient.getQueryData<any>(["finance-entries", monthId]);
       queryClient.setQueryData<any>(["finance-entries", monthId], (old: any) =>
         old
-          ? { ...old, incomes: old.incomes.map((i: any) => (i.id === id ? { ...i, ...payload } : i)) }
+          ? {
+              ...old,
+              incomes: old.incomes.map((i: any) => (i.id === id ? { ...i, ...payload } : i)),
+            }
           : old,
       );
       return { prev };
@@ -143,7 +169,6 @@ export function useFinance() {
     onSuccess: (_, variables) =>
       queryClient.invalidateQueries({ queryKey: ["finance-entries", variables.monthId] }),
   });
-
 
   const createExpensesBatchMutation = useMutation({
     mutationFn: createExpenses,
@@ -179,6 +204,6 @@ export function useFinance() {
       deleteIncome: deleteIncomeMutation,
       createExpensesBatch: createExpensesBatchMutation,
       createIncomesBatch: createIncomesBatchMutation,
-    }
+    },
   };
 }

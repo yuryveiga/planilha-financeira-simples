@@ -115,7 +115,11 @@ export async function fetchFinanceMonths(userId: string) {
 }
 
 export async function createFinanceMonth(payload: FinanceMonthInsert) {
-  const { data, error } = await supabase.from("finance_months").insert(payload).select("*").single();
+  const { data, error } = await supabase
+    .from("finance_months")
+    .insert(payload)
+    .select("*")
+    .single();
   if (error) {
     throw error;
   }
@@ -160,7 +164,11 @@ export async function fetchIncomes(monthId: string) {
 }
 
 export async function createExpense(payload: FinanceExpenseInsert) {
-  const { data, error } = await supabase.from("finance_expenses").insert(payload).select("*").single();
+  const { data, error } = await supabase
+    .from("finance_expenses")
+    .insert(payload)
+    .select("*")
+    .single();
   if (error) {
     throw error;
   }
@@ -196,7 +204,11 @@ export async function deleteExpense(id: string) {
 }
 
 export async function createIncome(payload: FinanceIncomeInsert) {
-  const { data, error } = await supabase.from("finance_incomes").insert(payload).select("*").single();
+  const { data, error } = await supabase
+    .from("finance_incomes")
+    .insert(payload)
+    .select("*")
+    .single();
   if (error) {
     throw error;
   }

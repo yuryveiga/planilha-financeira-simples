@@ -49,10 +49,10 @@ export function FinanceTable<T extends Entry>({
         <CardTitle className="text-base font-bold tracking-tight">{title}</CardTitle>
         <div className="flex gap-2">
           {hasPreviousMonth && onRepeatPrevious && (
-            <Button 
-              type="button" 
-              variant="outline" 
-              size="sm" 
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
               onClick={onRepeatPrevious}
               className="h-8 text-xs font-medium bg-white/5 hover:bg-white/10 border-white/10"
             >
@@ -60,9 +60,9 @@ export function FinanceTable<T extends Entry>({
               Importar Mês Anterior
             </Button>
           )}
-          <Button 
-            type="button" 
-            size="sm" 
+          <Button
+            type="button"
+            size="sm"
             onClick={onAdd}
             className="h-8 text-xs font-semibold bg-primary/90 hover:bg-primary shadow-lg shadow-primary/20"
           >
@@ -76,31 +76,52 @@ export function FinanceTable<T extends Entry>({
           <Table>
             <TableHeader className="bg-white/5 pointer-events-none">
               <TableRow className="hover:bg-transparent border-white/5">
-                {!isExpense && <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">Data</TableHead>}
-                <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">Descrição</TableHead>
-                <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">Categoria</TableHead>
-                <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">Valor</TableHead>
-                {isExpense && <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">Vencimento</TableHead>}
-                <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10 text-center">{isExpense ? "Pago" : "Recebido"}</TableHead>
-                <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">Obs.</TableHead>
+                {!isExpense && (
+                  <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">
+                    Data
+                  </TableHead>
+                )}
+                <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">
+                  Descrição
+                </TableHead>
+                <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">
+                  Categoria
+                </TableHead>
+                <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">
+                  Valor
+                </TableHead>
+                {isExpense && (
+                  <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">
+                    Vencimento
+                  </TableHead>
+                )}
+                <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10 text-center">
+                  {isExpense ? "Pago" : "Recebido"}
+                </TableHead>
+                <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">
+                  Obs.
+                </TableHead>
                 <TableHead className="w-10 h-10" />
               </TableRow>
             </TableHeader>
             <TableBody>
               {entries.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="h-24 text-center text-muted-foreground/50 text-sm italic">
+                  <TableCell
+                    colSpan={8}
+                    className="h-24 text-center text-muted-foreground/50 text-sm italic"
+                  >
                     Nenhum registro encontrado
                   </TableCell>
                 </TableRow>
               ) : (
                 entries.map((entry) => (
-                  <FinanceTableRow 
-                    key={entry.id} 
-                    entry={entry} 
-                    type={type} 
-                    onUpdate={onUpdate} 
-                    onDelete={onDelete} 
+                  <FinanceTableRow
+                    key={entry.id}
+                    entry={entry}
+                    type={type}
+                    onUpdate={onUpdate}
+                    onDelete={onDelete}
                   />
                 ))
               )}
