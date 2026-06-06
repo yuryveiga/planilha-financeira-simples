@@ -26,11 +26,12 @@ import { supabase } from "@/integrations/supabase/client";
 export function useFinance() {
   const queryClient = useQueryClient();
 
-  // 1. Auth & Session
+  // 1. Auth & Session — only runs on the client to prevent SSR failures on Cloudflare Workers
   const { data: user, isLoading: isAuthLoading } = useQuery({
     queryKey: ["auth-user"],
     queryFn: signInAnonymouslyIfNeeded,
     staleTime: Infinity,
+    enabled: typeof window !== "undefined",
   });
 
   const userId = user?.id;
