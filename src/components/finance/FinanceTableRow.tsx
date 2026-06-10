@@ -4,20 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { TableCell, TableRow } from "@/components/ui/table";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  isValidDate,
-  parseAmount,
-  sanitizeText,
-  sanitizeNotes,
-  FINANCE_CATEGORIES,
-} from "@/lib/finance-utils";
+import { isValidDate, parseAmount, sanitizeText, sanitizeNotes } from "@/lib/finance-utils";
 
 interface FinanceTableRowProps {
   entry: any;
@@ -122,24 +109,6 @@ export function FinanceTableRow({ entry, type, onUpdate, onDelete }: FinanceTabl
           }}
           className={inputCls}
         />
-      </TableCell>
-      <TableCell className="p-2">
-        <Select
-          value={local.category ?? "none"}
-          onValueChange={(value) => change({ category: value === "none" ? null : value }, true)}
-        >
-          <SelectTrigger className={inputCls}>
-            <SelectValue placeholder="Categoria" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="none">Sem categoria</SelectItem>
-            {FINANCE_CATEGORIES.map((cat) => (
-              <SelectItem key={cat} value={cat}>
-                {cat}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
       </TableCell>
       <TableCell className="p-2">
         <Input

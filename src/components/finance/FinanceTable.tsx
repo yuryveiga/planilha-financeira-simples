@@ -16,7 +16,6 @@ interface Entry {
   description: string;
   amount: number;
   notes?: string | null;
-  category?: string | null;
   [key: string]: any;
 }
 
@@ -85,9 +84,6 @@ export function FinanceTable<T extends Entry>({
                   Descrição
                 </TableHead>
                 <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">
-                  Categoria
-                </TableHead>
-                <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">
                   Valor
                 </TableHead>
                 {isExpense && (
@@ -108,7 +104,7 @@ export function FinanceTable<T extends Entry>({
               {entries.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={8}
+                    colSpan={7}
                     className="h-24 text-center text-muted-foreground/50 text-sm italic"
                   >
                     Nenhum registro encontrado

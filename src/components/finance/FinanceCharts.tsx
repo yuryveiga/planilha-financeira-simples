@@ -32,17 +32,6 @@ export function FinanceCharts({ expenses, incomes, monthlyBudget }: FinanceChart
     },
   ];
 
-  const expensesByCategory = expenses.reduce(
-    (acc, curr) => {
-      const cat = curr.category || "Sem categoria";
-      acc[cat] = (acc[cat] || 0) + Number(curr.amount);
-      return acc;
-    },
-    {} as Record<string, number>,
-  );
-
-  const categoryData = Object.entries(expensesByCategory).map(([name, value]) => ({ name, value }));
-
   const COLORS = [
     "oklch(0.577 0.245 27.325)",
     "oklch(0.6 0.118 184.704)",
@@ -110,40 +99,6 @@ export function FinanceCharts({ expenses, incomes, monthlyBudget }: FinanceChart
               <Bar dataKey="Entradas" fill={COLORS[1]} radius={[4, 4, 0, 0]} />
               <Bar dataKey="Despesas" fill={COLORS[0]} radius={[4, 4, 0, 0]} />
             </BarChart>
-          </ResponsiveContainer>
-        </CardContent>
-      </Card>
-
-      <Card className="rounded-lg shadow-sm border-none bg-card/50 backdrop-blur-md">
-        <CardHeader className="p-4 pb-0">
-          <CardTitle className="text-sm font-medium text-muted-foreground">
-            Gastos por Categoria
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="h-[250px] p-4">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie
-                data={categoryData}
-                cx="50%"
-                cy="50%"
-                outerRadius={80}
-                paddingAngle={2}
-                dataKey="value"
-                label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-              >
-                {categoryData.map((_, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                ))}
-              </Pie>
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "oklch(var(--background))",
-                  borderColor: "oklch(var(--border))",
-                  borderRadius: "var(--radius)",
-                }}
-              />
-            </PieChart>
           </ResponsiveContainer>
         </CardContent>
       </Card>
