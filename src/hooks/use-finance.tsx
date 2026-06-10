@@ -25,13 +25,14 @@ import { supabase } from "@/integrations/supabase/client";
 
 export function useFinance() {
   const queryClient = useQueryClient();
+  const isBrowser = typeof window !== "undefined";
 
   // 1. Auth & Session — only runs on the client to prevent SSR failures on Cloudflare Workers
   const { data: user, isLoading: isAuthLoading } = useQuery({
     queryKey: ["auth-user"],
     queryFn: signInAnonymouslyIfNeeded,
     staleTime: Infinity,
-    enabled: typeof window !== "undefined",
+    enabled: isBrowser,
   });
 
   const userId = user?.id;
@@ -192,7 +193,7 @@ export function useFinance() {
   return {
     userId,
     months,
-    isLoading: isAuthLoading || isMonthsLoading,
+    isLoading: !userId || isAuthLoading || isMonthsLoading,
     useMonthEntries,
     mutations: {
       createMonth: createMonthMutation,
