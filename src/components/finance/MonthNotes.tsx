@@ -13,7 +13,7 @@ interface MonthNotesProps {
   disabled: boolean;
 }
 
-const AUTOSAVE_MS = 10000;
+const AUTOSAVE_MS = 600;
 
 export function MonthNotes({ period, initialNotes, initialBudget, onSave }: MonthNotesProps) {
   const [notes, setNotes] = useState(initialNotes);

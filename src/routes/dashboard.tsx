@@ -180,7 +180,7 @@ function DashboardPage() {
   const expenseByCategory = useMemo(() => {
     const map = new Map<string, number>();
     expenses.forEach((e) => {
-      const key = e.category || "Sem categoria";
+      const key = (e as any).category || "Sem categoria";
       map.set(key, (map.get(key) ?? 0) + Number(e.amount));
     });
     return Array.from(map.entries())

@@ -13,7 +13,7 @@ interface FinanceTableRowProps {
   onDelete: (id: string) => void;
 }
 
-const AUTOSAVE_MS = 10000;
+const AUTOSAVE_MS = 600;
 
 export function FinanceTableRow({ entry, type, onUpdate, onDelete }: FinanceTableRowProps) {
   const isExpense = type === "expense";
