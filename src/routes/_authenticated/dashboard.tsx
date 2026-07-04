@@ -33,7 +33,7 @@ import { ensureSeedData } from "@/lib/finance-client";
 import { formatCurrency } from "@/lib/finance-utils";
 import type { FinanceExpense, FinanceIncome } from "@/lib/finance-utils";
 
-export const Route = createFileRoute("/dashboard")({
+export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
       { title: "Dashboard anual — Gerenciador financeiro" },
