@@ -16,17 +16,10 @@ export async function signInAnonymouslyIfNeeded() {
   const {
     data: { session },
   } = await supabase.auth.getSession();
-
-  if (session?.user) {
-    return session.user;
+  if (!session?.user) {
+    throw new Error("Sessão não encontrada.");
   }
-
-  const { data, error } = await supabase.auth.signInAnonymously();
-  if (error || !data.user) {
-    throw new Error("Não foi possível iniciar a sessão.");
-  }
-
-  return data.user;
+  return session.user;
 }
 
 export async function ensureSeedData(userId: string) {
