@@ -1,11 +1,12 @@
-import { Link } from "@tanstack/react-router";
-import { useIsMutating } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useIsMutating, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Download, BarChart3, Save, Check, Loader2 } from "lucide-react";
+import { Download, BarChart3, Save, Check, Loader2, LogOut } from "lucide-react";
 import { toMonthInputValue } from "@/lib/finance-utils";
+import { supabase } from "@/integrations/supabase/client";
 
 interface FinanceHeaderProps {
   selectedPeriod: string;
@@ -15,8 +16,17 @@ interface FinanceHeaderProps {
 
 export function FinanceHeader({ selectedPeriod, onMonthChange, onExport }: FinanceHeaderProps) {
   const isMutating = useIsMutating();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
   const [wasMutating, setWasMutating] = useState(false);
+
+  async function handleSignOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", replace: true });
+  }
 
   useEffect(() => {
     if (isMutating > 0) {
@@ -79,6 +89,10 @@ export function FinanceHeader({ selectedPeriod, onMonthChange, onExport }: Finan
         <Button variant="outline" onClick={onExport} disabled={!selectedPeriod}>
           <Download className="h-4 w-4" />
           Exportar
+        </Button>
+        <Button variant="outline" onClick={handleSignOut}>
+          <LogOut className="h-4 w-4" />
+          Sair
         </Button>
       </div>
     </header>
