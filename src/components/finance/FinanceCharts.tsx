@@ -103,7 +103,7 @@ export function FinanceCharts({ expenses, incomes, monthlyBudget }: FinanceChart
         </CardContent>
       </Card>
 
-      {monthlyBudget && monthlyBudget > 0 && (
+      {monthlyBudget !== undefined && monthlyBudget > 0 && (
         <Card className="rounded-lg shadow-sm border-none bg-card/50 backdrop-blur-md md:col-span-2">
           <CardHeader className="p-4 pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">

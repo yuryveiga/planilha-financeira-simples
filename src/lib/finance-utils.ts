@@ -13,12 +13,12 @@ export type FinanceIncomeUpdate = TablesUpdate<"finance_incomes">;
 export type FinanceMonthUpdate = TablesUpdate<"finance_months">;
 
 export const FINANCE_CATEGORIES = [
-  "Alimentação",
-  "Transporte",
-  "Lazer",
-  "Aluguel",
+  "Moradia",
+  "Contas",
   "Saúde",
-  "Educação",
+  "Cartão",
+  "Empréstimo",
+  "Família",
   "Trabalho",
   "Outros",
 ] as const;
@@ -85,6 +85,14 @@ export function getExpenseSummary(expenses: FinanceExpense[], incomes: FinanceIn
     (sum, item) => sum + (item.received ? Number(item.amount || 0) : 0),
     0,
   );
+  const totalPaid = expenses.reduce((sum, item) => {
+    if (!item.paid) return sum;
+    const paidValue =
+      item.paid_amount !== null && item.paid_amount !== undefined
+        ? Number(item.paid_amount)
+        : Number(item.amount || 0);
+    return sum + (Number.isFinite(paidValue) ? paidValue : 0);
+  }, 0);
   const totalToPay = expenses.reduce(
     (sum, item) => sum + (item.paid ? 0 : Number(item.amount || 0)),
     0,
@@ -94,7 +102,9 @@ export function getExpenseSummary(expenses: FinanceExpense[], incomes: FinanceIn
     totalExpenses,
     totalIncome,
     totalReceived,
+    totalPaid,
     totalToPay,
+    currentBalance: totalReceived - totalPaid,
     surplus: totalIncome - totalExpenses,
   };
 }
@@ -105,6 +115,24 @@ export function todayISO() {
   const mm = String(d.getMonth() + 1).padStart(2, "0");
   const dd = String(d.getDate()).padStart(2, "0");
   return `${d.getFullYear()}-${mm}-${dd}`;
+}
+
+/** Soma dias a uma data YYYY-MM-DD no fuso local. */
+export function addDaysISO(isoDate: string, days: number) {
+  const [y, m, d] = isoDate.slice(0, 10).split("-").map(Number);
+  const date = new Date(y, m - 1, d);
+  date.setDate(date.getDate() + days);
+  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  const dd = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${mm}-${dd}`;
+}
+
+/** Formata data YYYY-MM-DD para dd/mm/aaaa. */
+export function formatDateBR(value: string | null | undefined) {
+  if (!value || value.length < 10) return "";
+  const [y, m, d] = value.slice(0, 10).split("-");
+  if (!y || !m || !d) return "";
+  return `${d}/${m}/${y}`;
 }
 
 /** Ordena por uma coluna de data (vazias no fim); empate mantém sort_order. */

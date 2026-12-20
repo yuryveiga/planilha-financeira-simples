@@ -1,4 +1,4 @@
-import { ArrowUpCircle, Clock, Wallet } from "lucide-react";
+import { ArrowUpCircle, Clock, Scale, Wallet } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/finance-utils";
 import { cn } from "@/lib/utils";
@@ -7,6 +7,7 @@ interface FinanceSummaryProps {
   summary: {
     totalReceived: number;
     totalToPay: number;
+    currentBalance: number;
     surplus: number;
   };
 }
@@ -30,7 +31,15 @@ export function FinanceSummary({ summary }: FinanceSummaryProps) {
       description: "Soma das despesas não pagas",
     },
     {
-      label: "Sobra do mês",
+      label: "Saldo atual",
+      value: formatCurrency(summary.currentBalance),
+      icon: Scale,
+      color: summary.currentBalance >= 0 ? "text-blue-600" : "text-rose-500",
+      bgColor: summary.currentBalance >= 0 ? "bg-blue-600/10" : "bg-rose-500/10",
+      description: "Entradas recebidas − valores pagos",
+    },
+    {
+      label: "Sobra prevista",
       value: formatCurrency(summary.surplus),
       icon: Wallet,
       color: summary.surplus >= 0 ? "text-sky-500" : "text-amber-500",
@@ -40,7 +49,7 @@ export function FinanceSummary({ summary }: FinanceSummaryProps) {
   ];
 
   return (
-    <section className="grid gap-4 grid-cols-1 sm:grid-cols-3">
+    <section className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
       {stats.map(({ label, value, icon: Icon, color, bgColor, description }) => (
         <Card
           key={label}

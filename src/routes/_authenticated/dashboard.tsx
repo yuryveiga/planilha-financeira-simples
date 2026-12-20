@@ -58,8 +58,9 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 });
 
 const COLORS = {
-  income: "#0F9D7A",
-  expense: "#E5484D",
+  income: "#0d9488",
+  expense: "#dc2626",
+  balance: "#2563eb",
   grid: "#E5E7EB",
   axisText: "#6B7280",
   zeroLine: "#9CA3AF",
@@ -212,6 +213,16 @@ function DashboardPage() {
   const totals = useMemo(() => {
     const totalExpenses = expenses.reduce((s, e) => s + Number(e.amount), 0);
     const totalIncomes = incomes.reduce((s, e) => s + Number(e.amount), 0);
+    const totalReceived = incomes.reduce((s, i) => s + (i.received ? Number(i.amount) : 0), 0);
+    const totalPaid = expenses.reduce((s, e) => {
+      if (!e.paid) return s;
+      const paidValue =
+        e.paid_amount !== null && e.paid_amount !== undefined
+          ? Number(e.paid_amount)
+          : Number(e.amount || 0);
+      return s + (Number.isFinite(paidValue) ? paidValue : 0);
+    }, 0);
+    const currentBalance = totalReceived - totalPaid;
     const surplus = totalIncomes - totalExpenses;
     const monthsWithData = monthlySeries.filter((m) => m.despesas > 0 || m.entradas > 0).length;
     const savedPercent = totalIncomes > 0 ? (surplus / totalIncomes) * 100 : null;
@@ -220,6 +231,7 @@ function DashboardPage() {
     return {
       totalExpenses,
       totalIncomes,
+      currentBalance,
       surplus,
       savedPercent,
       avgSurplusPerMonth,
@@ -310,14 +322,14 @@ function DashboardPage() {
               <SummaryCard label="Entradas no ano" value={formatCurrency(totals.totalIncomes)} />
               <SummaryCard label="Despesas no ano" value={formatCurrency(totals.totalExpenses)} />
               <SummaryCard
-                label="Sobra do ano"
-                value={formatCurrency(totals.surplus)}
-                accent={totals.surplus >= 0 ? "positive" : "negative"}
-                hint={
+                label="Saldo do ano"
+                value={formatCurrency(totals.currentBalance)}
+                accent="balance"
+                hint={`Previsto: ${formatCurrency(totals.surplus)}${
                   totals.savedPercent !== null
-                    ? `${totals.savedPercent.toFixed(1).replace(".", ",")}% guardada`
-                    : undefined
-                }
+                    ? ` · ${totals.savedPercent.toFixed(1).replace(".", ",")}% guardada`
+                    : ""
+                }`}
               />
               <SummaryCard
                 label="Sobra média por mês"
@@ -520,14 +532,16 @@ function SummaryCard({
   label: string;
   value: string;
   hint?: string;
-  accent?: "positive" | "negative";
+  accent?: "positive" | "negative" | "balance";
 }) {
   const colorStyle =
     accent === "positive"
       ? { color: COLORS.income }
       : accent === "negative"
         ? { color: COLORS.expense }
-        : undefined;
+        : accent === "balance"
+          ? { color: COLORS.balance }
+          : undefined;
 
   return (
     <Card className={CARD_CLASS}>

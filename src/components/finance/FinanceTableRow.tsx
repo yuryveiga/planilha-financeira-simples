@@ -4,7 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { TableCell, TableRow } from "@/components/ui/table";
-import { isValidDate, parseAmount, sanitizeText, sanitizeNotes } from "@/lib/finance-utils";
+import {
+  addDaysISO,
+  isValidDate,
+  parseAmount,
+  sanitizeText,
+  sanitizeNotes,
+} from "@/lib/finance-utils";
 import { cn } from "@/lib/utils";
 
 interface FinanceTableRowProps {
@@ -102,12 +108,15 @@ export function FinanceTableRow({ entry, type, today, onUpdate, onDelete }: Fina
 
   const isPaid = !!local[statusKey];
   const dueDate: string | null = local.due_date ?? null;
+  const dueSoonLimit = addDaysISO(today, 5);
   const isOverdue = isExpense && !isPaid && !!dueDate && dueDate < today;
+  const isDueSoon =
+    isExpense && !isPaid && !!dueDate && dueDate >= today && dueDate <= dueSoonLimit;
   const rowCls = !isExpense
     ? "hover:bg-muted/30"
     : isOverdue
       ? "bg-red-50 hover:bg-red-100 dark:bg-red-500/15 dark:hover:bg-red-500/20"
-      : !isPaid
+      : isDueSoon
         ? "bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/10 dark:hover:bg-amber-500/15"
         : "hover:bg-muted/30";
 

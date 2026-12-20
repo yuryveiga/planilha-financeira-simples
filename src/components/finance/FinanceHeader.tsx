@@ -4,7 +4,13 @@ import { useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Download, BarChart3, Copy, Check, Loader2, LogOut } from "lucide-react";
+import { Download, BarChart3, Copy, Check, Loader2, LogOut, ChevronDown } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { toMonthInputValue } from "@/lib/finance-utils";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -12,6 +18,7 @@ interface FinanceHeaderProps {
   selectedPeriod: string;
   onMonthChange: (value: string) => void;
   onExport: () => void;
+  onExportPDF?: () => void;
   onCopyPreviousMonth?: () => void;
   canCopyPreviousMonth?: boolean;
   isCopying?: boolean;
@@ -21,6 +28,7 @@ export function FinanceHeader({
   selectedPeriod,
   onMonthChange,
   onExport,
+  onExportPDF,
   onCopyPreviousMonth,
   canCopyPreviousMonth = false,
   isCopying = false,
@@ -98,10 +106,21 @@ export function FinanceHeader({
             Dashboard anual
           </Link>
         </Button>
-        <Button variant="outline" onClick={onExport} disabled={!selectedPeriod}>
-          <Download className="h-4 w-4" />
-          Exportar
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" disabled={!selectedPeriod}>
+              <Download className="h-4 w-4" />
+              Exportar
+              <ChevronDown className="h-3.5 w-3.5 opacity-70" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={onExport}>Exportar CSV</DropdownMenuItem>
+            {onExportPDF && (
+              <DropdownMenuItem onClick={onExportPDF}>PDF</DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
         <Button variant="outline" onClick={handleSignOut}>
           <LogOut className="h-4 w-4" />
           Sair

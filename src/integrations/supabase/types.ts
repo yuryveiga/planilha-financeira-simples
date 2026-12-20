@@ -17,6 +17,7 @@ export type Database = {
       finance_expenses: {
         Row: {
           amount: number
+          categoria: string | null
           created_at: string
           description: string
           due_date: string | null
@@ -31,6 +32,7 @@ export type Database = {
         }
         Insert: {
           amount?: number
+          categoria?: string | null
           created_at?: string
           description: string
           due_date?: string | null
@@ -45,6 +47,7 @@ export type Database = {
         }
         Update: {
           amount?: number
+          categoria?: string | null
           created_at?: string
           description?: string
           due_date?: string | null

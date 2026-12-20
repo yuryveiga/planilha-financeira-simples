@@ -9,6 +9,9 @@ import {
   toMonthStart,
   adjustDateToMonth,
   exportToCSV,
+  formatCurrency,
+  formatDateBR,
+  sortByDate,
 } from "@/lib/finance-utils";
 import { ensureSeedData, fetchExpenses } from "@/lib/finance-client";
 
@@ -101,6 +104,7 @@ export function FinanceManager() {
         due_date: adjustDateToMonth(exp.due_date, selectedMonth.period),
         paid: false,
         paid_amount: null,
+        categoria: exp.categoria ?? null,
         notes: exp.notes,
         sort_order: (entries?.expenses.length || 0) + index,
       }));
@@ -136,6 +140,113 @@ export function FinanceManager() {
     exportToCSV(`financeiro-${selectedPeriod}.csv`, data);
   };
 
+  const handleExportPDF = async () => {
+    if (!selectedMonth || !entries) return;
+
+    const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+      import("jspdf"),
+      import("jspdf-autotable"),
+    ]);
+
+    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    const yearMonth = selectedPeriod.slice(0, 7); // AAAA-MM
+    const [year, month] = yearMonth.split("-");
+    const title = `Gerenciador financeiro - ${month}/${year}`;
+
+    doc.setFontSize(16);
+    doc.text(title, 14, 18);
+
+    // Resumo
+    doc.setFontSize(10);
+    const summaryRows = [
+      ["Entradas", formatCurrency(summary.totalIncome)],
+      ["Despesas", formatCurrency(summary.totalExpenses)],
+      ["Saldo atual", formatCurrency(summary.currentBalance)],
+      ["Sobra prevista", formatCurrency(summary.surplus)],
+    ];
+    autoTable(doc, {
+      startY: 24,
+      head: [["Resumo", "Valor"]],
+      body: summaryRows,
+      theme: "grid",
+      headStyles: { fillColor: [30, 41, 59] },
+      columnStyles: { 1: { halign: "right" } },
+      tableWidth: 90,
+      margin: { left: 14 },
+    });
+
+    let currentY = (doc as any).lastAutoTable?.finalY ?? 56;
+    currentY += 10;
+
+    // Despesas
+    const sortedExpenses = sortByDate(entries.expenses, "due_date");
+    doc.setFontSize(12);
+    doc.text("Despesas", 14, currentY);
+    autoTable(doc, {
+      startY: currentY + 3,
+      head: [["Descrição", "Categoria", "Valor", "Vencimento", "Pago", "Obs."]],
+      body:
+        sortedExpenses.length > 0
+          ? sortedExpenses.map((e) => [
+              e.description || "",
+              (e as any).categoria ?? (e as any).category ?? "",
+              formatCurrency(Number(e.amount || 0)),
+              formatDateBR(e.due_date),
+              e.paid ? "Sim" : "Não",
+              e.notes || "",
+            ])
+          : [["Nenhuma despesa registrada", "", "", "", "", ""]],
+      theme: "striped",
+      headStyles: { fillColor: [220, 38, 38] },
+      styles: { fontSize: 8 },
+      columnStyles: { 2: { halign: "right" } },
+      margin: { left: 14, right: 14 },
+    });
+
+    currentY = ((doc as any).lastAutoTable?.finalY ?? currentY + 20) + 10;
+
+    // Entradas
+    const sortedIncomes = sortByDate(entries.incomes, "entry_date");
+    doc.setFontSize(12);
+    doc.text("Entradas", 14, currentY);
+    autoTable(doc, {
+      startY: currentY + 3,
+      head: [["Data", "Descrição", "Valor", "Recebido", "Obs."]],
+      body:
+        sortedIncomes.length > 0
+          ? sortedIncomes.map((i) => [
+              formatDateBR(i.entry_date),
+              i.description || "",
+              formatCurrency(Number(i.amount || 0)),
+              i.received ? "Sim" : "Não",
+              i.notes || "",
+            ])
+          : [["", "Nenhuma entrada registrada", "", "", ""]],
+      theme: "striped",
+      headStyles: { fillColor: [13, 148, 136] },
+      styles: { fontSize: 8 },
+      columnStyles: { 2: { halign: "right" } },
+      margin: { left: 14, right: 14 },
+    });
+
+    // Observações do mês
+    const monthNotes = selectedMonth.notes?.trim();
+    if (monthNotes) {
+      currentY = ((doc as any).lastAutoTable?.finalY ?? currentY + 20) + 10;
+      if (currentY > 270) {
+        doc.addPage();
+        currentY = 20;
+      }
+      doc.setFontSize(12);
+      doc.text("Observações do mês", 14, currentY);
+      doc.setFontSize(9);
+      const wrapped = doc.splitTextToSize(monthNotes, 182);
+      doc.text(wrapped, 14, currentY + 6);
+    }
+
+    doc.save(`financeiro-${yearMonth}.pdf`);
+  };
+
   return (
     <main className="min-h-screen bg-background">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 md:px-6">
@@ -143,6 +254,7 @@ export function FinanceManager() {
           selectedPeriod={selectedPeriod}
           onMonthChange={handleMonthChange}
           onExport={handleExport}
+          onExportPDF={handleExportPDF}
           onCopyPreviousMonth={handleCopyPreviousMonth}
           canCopyPreviousMonth={!!selectedMonth && !!previousMonth}
           isCopying={isCopying}
@@ -166,6 +278,7 @@ export function FinanceManager() {
                 due_date: selectedMonth.period,
                 paid: false,
                 paid_amount: null,
+                categoria: null,
                 notes: null,
                 sort_order: entries?.expenses.length || 0,
               })
