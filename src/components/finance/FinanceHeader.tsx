@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Download, BarChart3, Save, Check, Loader2, LogOut } from "lucide-react";
+import { Download, BarChart3, Copy, Check, Loader2, LogOut } from "lucide-react";
 import { toMonthInputValue } from "@/lib/finance-utils";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -12,9 +12,19 @@ interface FinanceHeaderProps {
   selectedPeriod: string;
   onMonthChange: (value: string) => void;
   onExport: () => void;
+  onCopyPreviousMonth?: () => void;
+  canCopyPreviousMonth?: boolean;
+  isCopying?: boolean;
 }
 
-export function FinanceHeader({ selectedPeriod, onMonthChange, onExport }: FinanceHeaderProps) {
+export function FinanceHeader({
+  selectedPeriod,
+  onMonthChange,
+  onExport,
+  onCopyPreviousMonth,
+  canCopyPreviousMonth = false,
+  isCopying = false,
+}: FinanceHeaderProps) {
   const isMutating = useIsMutating();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -36,10 +46,6 @@ export function FinanceHeader({ selectedPeriod, onMonthChange, onExport }: Finan
       setWasMutating(false);
     }
   }, [isMutating, wasMutating]);
-
-  const handleSaveNow = () => {
-    window.dispatchEvent(new Event("finance:save"));
-  };
 
   const status =
     isMutating > 0
@@ -71,10 +77,16 @@ export function FinanceHeader({ selectedPeriod, onMonthChange, onExport }: Finan
           />
         </div>
         <div className="flex items-center gap-2">
-          <Button onClick={handleSaveNow} className="gap-1.5">
-            <Save className="h-4 w-4" />
-            Salvar agora
-          </Button>
+          {canCopyPreviousMonth && onCopyPreviousMonth && (
+            <Button onClick={onCopyPreviousMonth} disabled={isCopying} className="gap-1.5">
+              {isCopying ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Copy className="h-4 w-4" />
+              )}
+              Copiar mês anterior
+            </Button>
+          )}
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground min-w-32">
             {status.icon}
             <span>{status.text}</span>

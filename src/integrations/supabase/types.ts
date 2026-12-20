@@ -24,6 +24,7 @@ export type Database = {
           month_id: string
           notes: string | null
           paid: boolean
+          paid_amount: number | null
           sort_order: number
           updated_at: string
           user_id: string
@@ -37,6 +38,7 @@ export type Database = {
           month_id: string
           notes?: string | null
           paid?: boolean
+          paid_amount?: number | null
           sort_order?: number
           updated_at?: string
           user_id: string
@@ -50,6 +52,7 @@ export type Database = {
           month_id?: string
           notes?: string | null
           paid?: boolean
+          paid_amount?: number | null
           sort_order?: number
           updated_at?: string
           user_id?: string

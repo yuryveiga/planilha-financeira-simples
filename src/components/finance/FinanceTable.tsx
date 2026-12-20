@@ -1,4 +1,5 @@
-import { Copy, Plus } from "lucide-react";
+import { useMemo } from "react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -10,6 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { FinanceTableRow } from "./FinanceTableRow";
+import { sortByDate, todayISO } from "@/lib/finance-utils";
 
 interface Entry {
   id: string;
@@ -25,8 +27,6 @@ interface FinanceTableProps<T extends Entry> {
   onAdd: () => void;
   onUpdate: (id: string, partial: Partial<T>) => void;
   onDelete: (id: string) => void;
-  onRepeatPrevious?: () => void;
-  hasPreviousMonth: boolean;
   type: "expense" | "income";
 }
 
@@ -36,29 +36,20 @@ export function FinanceTable<T extends Entry>({
   onAdd,
   onUpdate,
   onDelete,
-  onRepeatPrevious,
-  hasPreviousMonth,
   type,
 }: FinanceTableProps<T>) {
   const isExpense = type === "expense";
+  const sortedEntries = useMemo(
+    () => sortByDate(entries, isExpense ? "due_date" : "entry_date"),
+    [entries, isExpense],
+  );
+  const today = todayISO();
 
   return (
     <Card className="rounded-xl shadow-sm border-none bg-card/40 backdrop-blur-xl ring-1 ring-white/10 overflow-hidden">
       <CardHeader className="flex flex-row items-center justify-between gap-3 p-5 pb-4 bg-white/5">
         <CardTitle className="text-base font-bold tracking-tight">{title}</CardTitle>
         <div className="flex gap-2">
-          {hasPreviousMonth && onRepeatPrevious && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={onRepeatPrevious}
-              className="h-8 text-xs font-medium bg-white/5 hover:bg-white/10 border-white/10"
-            >
-              <Copy className="h-3.5 w-3.5 mr-1.5 opacity-70" />
-              Importar Mês Anterior
-            </Button>
-          )}
           <Button
             type="button"
             size="sm"
@@ -80,7 +71,7 @@ export function FinanceTable<T extends Entry>({
                     Data
                   </TableHead>
                 )}
-                <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">
+                <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10 min-w-[240px]">
                   Descrição
                 </TableHead>
                 <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">
@@ -95,7 +86,7 @@ export function FinanceTable<T extends Entry>({
                   {isExpense ? "Pago" : "Recebido"}
                 </TableHead>
                 <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">
-                  Obs.
+                  {isExpense ? "Valor pago" : "Obs."}
                 </TableHead>
                 <TableHead className="w-10 h-10" />
               </TableRow>
@@ -104,18 +95,19 @@ export function FinanceTable<T extends Entry>({
               {entries.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={7}
+                    colSpan={6}
                     className="h-24 text-center text-muted-foreground/50 text-sm italic"
                   >
                     Nenhum registro encontrado
                   </TableCell>
                 </TableRow>
               ) : (
-                entries.map((entry) => (
+                sortedEntries.map((entry) => (
                   <FinanceTableRow
                     key={entry.id}
                     entry={entry}
                     type={type}
+                    today={today}
                     onUpdate={onUpdate}
                     onDelete={onDelete}
                   />

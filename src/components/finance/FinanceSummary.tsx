@@ -1,80 +1,46 @@
-import {
-  ArrowDownCircle,
-  ArrowUpCircle,
-  Wallet,
-  CheckCircle2,
-  Clock,
-  TrendingUp,
-} from "lucide-react";
+import { ArrowUpCircle, Clock, Wallet } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/finance-utils";
 import { cn } from "@/lib/utils";
 
 interface FinanceSummaryProps {
   summary: {
-    totalExpenses: number;
-    totalIncome: number;
-    totalPaid: number;
     totalReceived: number;
-    balance: number;
-    pending: number;
+    totalToPay: number;
+    surplus: number;
   };
 }
 
 export function FinanceSummary({ summary }: FinanceSummaryProps) {
   const stats = [
     {
-      label: "Entradas",
-      value: formatCurrency(summary.totalIncome),
+      label: "Entrou",
+      value: formatCurrency(summary.totalReceived),
       icon: ArrowUpCircle,
       color: "text-emerald-500",
       bgColor: "bg-emerald-500/10",
-      description: "Total bruto previsto",
+      description: "Soma das entradas recebidas",
     },
     {
-      label: "Despesas",
-      value: formatCurrency(summary.totalExpenses),
-      icon: ArrowDownCircle,
+      label: "Falta pagar",
+      value: formatCurrency(summary.totalToPay),
+      icon: Clock,
       color: "text-rose-500",
       bgColor: "bg-rose-500/10",
-      description: "Total bruto previsto",
+      description: "Soma das despesas não pagas",
     },
     {
-      label: "Saldo",
-      value: formatCurrency(summary.balance),
+      label: "Sobra do mês",
+      value: formatCurrency(summary.surplus),
       icon: Wallet,
-      color: summary.balance >= 0 ? "text-sky-500" : "text-amber-500",
-      bgColor: summary.balance >= 0 ? "bg-sky-500/10" : "bg-amber-500/10",
-      description: "Recebido vs Pago",
-    },
-    {
-      label: "Recebido",
-      value: formatCurrency(summary.totalReceived),
-      icon: CheckCircle2,
-      color: "text-emerald-400",
-      bgColor: "bg-emerald-400/10",
-      description: "Já em conta",
-    },
-    {
-      label: "Pago",
-      value: formatCurrency(summary.totalPaid),
-      icon: CheckCircle2,
-      color: "text-rose-400",
-      bgColor: "bg-rose-400/10",
-      description: "Contas liquidadas",
-    },
-    {
-      label: "Pendentes",
-      value: String(summary.pending),
-      icon: Clock,
-      color: "text-slate-400",
-      bgColor: "bg-slate-400/10",
-      description: "Itens em aberto",
+      color: summary.surplus >= 0 ? "text-sky-500" : "text-amber-500",
+      bgColor: summary.surplus >= 0 ? "bg-sky-500/10" : "bg-amber-500/10",
+      description: "Total de entradas − total de despesas",
     },
   ];
 
   return (
-    <section className="grid gap-4 grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+    <section className="grid gap-4 grid-cols-1 sm:grid-cols-3">
       {stats.map(({ label, value, icon: Icon, color, bgColor, description }) => (
         <Card
           key={label}

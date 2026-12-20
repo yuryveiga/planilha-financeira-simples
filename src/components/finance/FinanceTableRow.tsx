@@ -5,17 +5,23 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { isValidDate, parseAmount, sanitizeText, sanitizeNotes } from "@/lib/finance-utils";
+import { cn } from "@/lib/utils";
 
 interface FinanceTableRowProps {
   entry: any;
   type: "expense" | "income";
+  /** Data de hoje (YYYY-MM-DD), usada para destacar despesas vencidas. */
+  today: string;
   onUpdate: (id: string, partial: any) => void;
   onDelete: (id: string) => void;
 }
 
 const AUTOSAVE_MS = 600;
 
-export function FinanceTableRow({ entry, type, onUpdate, onDelete }: FinanceTableRowProps) {
+const toPaidStr = (value: unknown) =>
+  value === null || value === undefined || value === "" ? "" : String(value);
+
+export function FinanceTableRow({ entry, type, today, onUpdate, onDelete }: FinanceTableRowProps) {
   const isExpense = type === "expense";
   const dateKey = isExpense ? "due_date" : "entry_date";
   const statusKey = isExpense ? "paid" : "received";
@@ -25,6 +31,7 @@ export function FinanceTableRow({ entry, type, onUpdate, onDelete }: FinanceTabl
   const dirtyFields = useRef<Set<string>>(new Set());
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [amountStr, setAmountStr] = useState<string>(String(entry.amount ?? 0));
+  const [paidStr, setPaidStr] = useState<string>(toPaidStr(entry.paid_amount));
 
   useEffect(() => {
     localRef.current = local;
@@ -35,6 +42,7 @@ export function FinanceTableRow({ entry, type, onUpdate, onDelete }: FinanceTabl
     if (dirtyFields.current.size === 0) {
       setLocal(entry);
       setAmountStr(String(entry.amount ?? 0));
+      setPaidStr(toPaidStr(entry.paid_amount));
     }
   }, [entry]);
 
@@ -82,8 +90,29 @@ export function FinanceTableRow({ entry, type, onUpdate, onDelete }: FinanceTabl
   const inputCls =
     "h-9 text-sm border-none bg-transparent hover:bg-background/60 focus:bg-background rounded-md";
 
+  // Valor pago preenchido => despesa paga. Vazio => null (mantém o status atual).
+  const handlePaidAmountChange = (raw: string) => {
+    setPaidStr(raw);
+    if (raw.trim() === "") {
+      change({ paid_amount: null });
+    } else {
+      change({ paid_amount: parseAmount(raw), paid: true });
+    }
+  };
+
+  const isPaid = !!local[statusKey];
+  const dueDate: string | null = local.due_date ?? null;
+  const isOverdue = isExpense && !isPaid && !!dueDate && dueDate < today;
+  const rowCls = !isExpense
+    ? "hover:bg-muted/30"
+    : isOverdue
+      ? "bg-red-50 hover:bg-red-100 dark:bg-red-500/15 dark:hover:bg-red-500/20"
+      : !isPaid
+        ? "bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/10 dark:hover:bg-amber-500/15"
+        : "hover:bg-muted/30";
+
   return (
-    <TableRow className="hover:bg-muted/30 transition-colors">
+    <TableRow className={cn("transition-colors", rowCls)}>
       {!isExpense && (
         <TableCell className="p-2">
           <Input
@@ -97,9 +126,10 @@ export function FinanceTableRow({ entry, type, onUpdate, onDelete }: FinanceTabl
           />
         </TableCell>
       )}
-      <TableCell className="p-2">
+      <TableCell className="p-2 min-w-[240px]">
         <Input
           value={local.description ?? ""}
+          title={local.description ?? ""}
           onChange={(e) => change({ description: e.target.value })}
           onBlur={() => {
             const cleaned =
@@ -148,17 +178,31 @@ export function FinanceTableRow({ entry, type, onUpdate, onDelete }: FinanceTabl
         />
       </TableCell>
       <TableCell className="p-2">
-        <Input
-          value={local.notes ?? ""}
-          placeholder="Observação..."
-          onChange={(e) => change({ notes: e.target.value })}
-          onBlur={() => {
-            const cleaned = sanitizeNotes(local.notes ?? "") || null;
-            if (cleaned !== local.notes) change({ notes: cleaned });
-            flush();
-          }}
-          className={inputCls}
-        />
+        {isExpense ? (
+          <Input
+            value={paidStr}
+            inputMode="decimal"
+            placeholder="—"
+            onChange={(e) => handlePaidAmountChange(e.target.value)}
+            onBlur={() => {
+              if (paidStr.trim() !== "") setPaidStr(String(parseAmount(paidStr)));
+              flush();
+            }}
+            className={cn(inputCls, "min-w-[90px]")}
+          />
+        ) : (
+          <Input
+            value={local.notes ?? ""}
+            placeholder="Observação..."
+            onChange={(e) => change({ notes: e.target.value })}
+            onBlur={() => {
+              const cleaned = sanitizeNotes(local.notes ?? "") || null;
+              if (cleaned !== local.notes) change({ notes: cleaned });
+              flush();
+            }}
+            className={inputCls}
+          />
+        )}
       </TableCell>
       <TableCell className="p-2 text-right">
         <Button

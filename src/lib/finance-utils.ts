@@ -79,21 +79,46 @@ export function isValidDate(value: string | null) {
 }
 
 export function getExpenseSummary(expenses: FinanceExpense[], incomes: FinanceIncome[]) {
-  const totalExpenses = expenses.reduce((sum, item) => sum + item.amount, 0);
-  const totalIncome = incomes.reduce((sum, item) => sum + item.amount, 0);
-  const totalPaid = expenses.reduce((sum, item) => sum + (item.paid ? item.amount : 0), 0);
-  const totalReceived = incomes.reduce((sum, item) => sum + (item.received ? item.amount : 0), 0);
-  const pending =
-    expenses.filter((item) => !item.paid).length + incomes.filter((item) => !item.received).length;
+  const totalExpenses = expenses.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const totalIncome = incomes.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const totalReceived = incomes.reduce(
+    (sum, item) => sum + (item.received ? Number(item.amount || 0) : 0),
+    0,
+  );
+  const totalToPay = expenses.reduce(
+    (sum, item) => sum + (item.paid ? 0 : Number(item.amount || 0)),
+    0,
+  );
 
   return {
     totalExpenses,
     totalIncome,
-    totalPaid,
     totalReceived,
-    balance: totalReceived - totalPaid,
-    pending,
+    totalToPay,
+    surplus: totalIncome - totalExpenses,
   };
+}
+
+/** Data de hoje no fuso local, no formato YYYY-MM-DD. */
+export function todayISO() {
+  const d = new Date();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${mm}-${dd}`;
+}
+
+/** Ordena por uma coluna de data (vazias no fim); empate mantém sort_order. */
+export function sortByDate<T extends Record<string, any>>(items: T[], dateKey: string): T[] {
+  return [...items].sort((a, b) => {
+    const da: string = a[dateKey] || "";
+    const db: string = b[dateKey] || "";
+    if (da !== db) {
+      if (!da) return 1;
+      if (!db) return -1;
+      return da < db ? -1 : 1;
+    }
+    return (a.sort_order ?? 0) - (b.sort_order ?? 0);
+  });
 }
 
 export function exportToCSV(filename: string, rows: any[]) {
