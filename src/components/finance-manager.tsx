@@ -37,10 +37,25 @@ export function FinanceManager() {
   );
 
   const previousMonth = useMemo(() => {
-    if (!selectedMonth || months.length <= 1) return null;
-    const currentIndex = months.findIndex((m) => m.id === selectedMonth.id);
-    return currentIndex > 0 ? months[currentIndex - 1] : null;
-  }, [months, selectedMonth]);
+    if (!selectedPeriod || months.length === 0) return null;
+    const targetPrefix = selectedPeriod.slice(0, 7);
+    const [year, month] = targetPrefix.split("-").map(Number);
+    if (!Number.isFinite(year) || !Number.isFinite(month)) return null;
+
+    // Mês anterior no calendário (ex.: 2027-01 -> 2026-12)
+    const prevYear = month === 1 ? year - 1 : year;
+    const prevMonthNum = month === 1 ? 12 : month - 1;
+    const prevPrefix = `${prevYear}-${String(prevMonthNum).padStart(2, "0")}`;
+
+    const exact = months.find((m) => m.period.slice(0, 7) === prevPrefix);
+    if (exact) return exact;
+
+    // Se o mês anterior exato não existir, usa o mês mais recente antes do atual
+    const earlier = months
+      .filter((m) => m.period.slice(0, 7) < targetPrefix)
+      .sort((a, b) => a.period.localeCompare(b.period));
+    return earlier.at(-1) ?? null;
+  }, [months, selectedPeriod]);
 
   const { data: entries, isLoading: isEntriesLoading } = useMonthEntries(selectedMonth?.id);
 
