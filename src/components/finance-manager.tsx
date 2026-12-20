@@ -10,7 +10,7 @@ import {
   adjustDateToMonth,
   exportToCSV,
 } from "@/lib/finance-utils";
-import { ensureSeedData, fetchExpenses, fetchIncomes } from "@/lib/finance-client";
+import { ensureSeedData, fetchExpenses } from "@/lib/finance-client";
 
 export function FinanceManager() {
   const { userId, months, isLoading, useMonthEntries, mutations } = useFinance();
@@ -76,10 +76,7 @@ export function FinanceManager() {
     if (!userId || !selectedMonth || !previousMonth || isCopying) return;
     setIsCopying(true);
     try {
-      const [prevExpenses, prevIncomes] = await Promise.all([
-        fetchExpenses(previousMonth.id),
-        fetchIncomes(previousMonth.id),
-      ]);
+      const prevExpenses = await fetchExpenses(previousMonth.id);
 
       const newExpenses = prevExpenses.map((exp, index) => ({
         user_id: userId,
@@ -93,25 +90,9 @@ export function FinanceManager() {
         sort_order: (entries?.expenses.length || 0) + index,
       }));
 
-      const newIncomes = prevIncomes.map((inc, index) => ({
-        user_id: userId,
-        month_id: selectedMonth.id,
-        description: inc.description,
-        amount: inc.amount,
-        entry_date: adjustDateToMonth(inc.entry_date, selectedMonth.period),
-        received: false,
-        notes: inc.notes,
-        sort_order: (entries?.incomes.length || 0) + index,
-      }));
-
-      await Promise.all([
-        newExpenses.length > 0
-          ? mutations.createExpensesBatch.mutateAsync(newExpenses)
-          : Promise.resolve(),
-        newIncomes.length > 0
-          ? mutations.createIncomesBatch.mutateAsync(newIncomes)
-          : Promise.resolve(),
-      ]);
+      if (newExpenses.length > 0) {
+        await mutations.createExpensesBatch.mutateAsync(newExpenses);
+      }
     } finally {
       setIsCopying(false);
     }
