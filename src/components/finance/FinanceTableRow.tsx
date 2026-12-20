@@ -126,7 +126,7 @@ export function FinanceTableRow({ entry, type, today, onUpdate, onDelete }: Fina
           />
         </TableCell>
       )}
-      <TableCell className="p-2 min-w-[240px]">
+      <TableCell className="p-2 min-w-[130px]">
         <Input
           value={local.description ?? ""}
           title={local.description ?? ""}

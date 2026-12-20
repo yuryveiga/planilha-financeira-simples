@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, ArrowLeft } from "lucide-react";
 import {
@@ -11,10 +11,7 @@ import {
   Tooltip,
   ResponsiveContainer,
   Legend,
-  LineChart,
-  Line,
-  PieChart,
-  Pie,
+  ReferenceLine,
   Cell,
 } from "recharts";
 
@@ -27,6 +24,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useFinance } from "@/hooks/use-finance";
 import { supabase } from "@/integrations/supabase/client";
 import { ensureSeedData } from "@/lib/finance-client";
@@ -39,19 +45,27 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
       { title: "Dashboard anual — Gerenciador financeiro" },
       {
         name: "description",
-        content:
-          "Visão consolidada do ano: despesas, entradas, saldo e categorias agregadas de todos os meses.",
+        content: "Visão consolidada do ano: entradas, despesas, sobra mensal e resumo por mês.",
       },
       { property: "og:title", content: "Dashboard anual — Gerenciador financeiro" },
       {
         property: "og:description",
-        content:
-          "Visão consolidada do ano: despesas, entradas, saldo e categorias agregadas de todos os meses.",
+        content: "Visão consolidada do ano: entradas, despesas, sobra mensal e resumo por mês.",
       },
     ],
   }),
   component: DashboardPage,
 });
+
+const COLORS = {
+  income: "#0F9D7A",
+  expense: "#E5484D",
+  grid: "#E5E7EB",
+  axisText: "#6B7280",
+  zeroLine: "#9CA3AF",
+} as const;
+
+const CARD_CLASS = "rounded-[12px] border border-[#E5E7EB] bg-white shadow-none";
 
 const MONTH_LABELS = [
   "Jan",
@@ -68,19 +82,44 @@ const MONTH_LABELS = [
   "Dez",
 ];
 
-const PIE_COLORS = [
-  "hsl(var(--primary))",
-  "hsl(var(--accent))",
-  "hsl(var(--secondary))",
-  "hsl(var(--muted-foreground))",
-  "hsl(var(--destructive))",
-  "hsl(var(--ring))",
-  "hsl(var(--chart-1, var(--primary)))",
-  "hsl(var(--chart-2, var(--accent)))",
+const MONTH_FULL_LABELS = [
+  "Janeiro",
+  "Fevereiro",
+  "Março",
+  "Abril",
+  "Maio",
+  "Junho",
+  "Julho",
+  "Agosto",
+  "Setembro",
+  "Outubro",
+  "Novembro",
+  "Dezembro",
 ];
+
+function formatCompactCurrency(value: number) {
+  const num = Number(value) || 0;
+  const abs = Math.abs(num);
+  const sign = num < 0 ? "-" : "";
+
+  if (abs >= 1_000_000) {
+    const scaled = (abs / 1_000_000).toLocaleString("pt-BR", {
+      maximumFractionDigits: 1,
+    });
+    return `${sign}R$ ${scaled} mi`;
+  }
+  if (abs >= 1_000) {
+    const scaled = (abs / 1_000).toLocaleString("pt-BR", {
+      maximumFractionDigits: 1,
+    });
+    return `${sign}R$ ${scaled} mil`;
+  }
+  return `${sign}R$ ${abs.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}`;
+}
 
 function DashboardPage() {
   const { userId, months, isLoading } = useFinance();
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (userId) void ensureSeedData(userId);
@@ -136,13 +175,25 @@ function DashboardPage() {
     return map;
   }, [yearMonths]);
 
+  const periodByIndex = useMemo(() => {
+    const map = new Map<number, string>();
+    yearMonths.forEach((m) => {
+      map.set(new Date(`${m.period}T12:00:00`).getMonth(), m.period);
+    });
+    return map;
+  }, [yearMonths]);
+
   const monthlySeries = useMemo(() => {
     const base = MONTH_LABELS.map((label, i) => ({
       month: label,
+      fullMonth: MONTH_FULL_LABELS[i],
       monthIndex: i,
+      period:
+        periodByIndex.get(i) ??
+        (selectedYear ? `${selectedYear}-${String(i + 1).padStart(2, "0")}-01` : ""),
       despesas: 0,
       entradas: 0,
-      saldo: 0,
+      sobra: 0,
     }));
     expenses.forEach((e) => {
       const i = monthIdToIndex.get(e.month_id);
@@ -153,56 +204,57 @@ function DashboardPage() {
       if (i !== undefined) base[i].entradas += Number(inc.amount);
     });
     base.forEach((row) => {
-      row.saldo = row.entradas - row.despesas;
+      row.sobra = row.entradas - row.despesas;
     });
     return base;
-  }, [expenses, incomes, monthIdToIndex]);
+  }, [expenses, incomes, monthIdToIndex, periodByIndex, selectedYear]);
 
   const totals = useMemo(() => {
     const totalExpenses = expenses.reduce((s, e) => s + Number(e.amount), 0);
     const totalIncomes = incomes.reduce((s, e) => s + Number(e.amount), 0);
-    const totalPaid = expenses.reduce((s, e) => s + (e.paid ? Number(e.amount) : 0), 0);
-    const totalReceived = incomes.reduce((s, e) => s + (e.received ? Number(e.amount) : 0), 0);
+    const surplus = totalIncomes - totalExpenses;
     const monthsWithData = monthlySeries.filter((m) => m.despesas > 0 || m.entradas > 0).length;
+    const savedPercent = totalIncomes > 0 ? (surplus / totalIncomes) * 100 : null;
+    const avgSurplusPerMonth = monthsWithData > 0 ? surplus / monthsWithData : 0;
+
     return {
       totalExpenses,
       totalIncomes,
-      totalPaid,
-      totalReceived,
-      balance: totalIncomes - totalExpenses,
-      avgExpensesPerMonth: monthsWithData ? totalExpenses / monthsWithData : 0,
-      avgIncomesPerMonth: monthsWithData ? totalIncomes / monthsWithData : 0,
-      pendingExpenses: expenses.filter((e) => !e.paid).length,
-      pendingIncomes: incomes.filter((i) => !i.received).length,
+      surplus,
+      savedPercent,
+      avgSurplusPerMonth,
     };
   }, [expenses, incomes, monthlySeries]);
 
-  const expenseByCategory = useMemo(() => {
-    const map = new Map<string, number>();
-    expenses.forEach((e) => {
-      const key = (e as any).category || "Sem categoria";
-      map.set(key, (map.get(key) ?? 0) + Number(e.amount));
-    });
-    return Array.from(map.entries())
-      .map(([name, value]) => ({ name, value }))
-      .sort((a, b) => b.value - a.value);
-  }, [expenses]);
+  const handleOpenMonth = (period: string) => {
+    if (!period) return;
+    navigate({ to: "/", search: { period } as any });
+  };
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC]">
+        <Loader2 className="h-6 w-6 animate-spin text-[#6B7280]" />
       </div>
     );
   }
 
+  const tooltipStyle = {
+    backgroundColor: "#FFFFFF",
+    border: `1px solid ${COLORS.grid}`,
+    borderRadius: 8,
+    fontSize: 12,
+    color: "#111827",
+    boxShadow: "none",
+  };
+
   return (
-    <main className="min-h-screen bg-background">
+    <main className="min-h-screen bg-[#F8FAFC]">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 md:px-6">
-        <header className="flex flex-col gap-4 border-b pb-4 md:flex-row md:items-end md:justify-between">
+        <header className="flex flex-col gap-4 border-b border-[#E5E7EB] pb-4 md:flex-row md:items-end md:justify-between">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <Button asChild variant="ghost" size="sm" className="-ml-2">
+              <Button asChild variant="ghost" size="sm" className="-ml-2 text-[#6B7280]">
                 <Link to="/">
                   <ArrowLeft className="h-4 w-4" />
                   Voltar
@@ -210,21 +262,24 @@ function DashboardPage() {
               </Button>
             </div>
             <h1 className="text-3xl font-semibold text-foreground">Dashboard anual</h1>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-[#6B7280]">
               Visão consolidada de todos os meses do ano selecionado.
             </p>
           </div>
 
           <div className="flex items-end gap-2">
             <div className="grid gap-2">
-              <label className="text-sm font-medium" htmlFor="year-select">
+              <label className="text-sm font-medium text-foreground" htmlFor="year-select">
                 Ano
               </label>
               <Select
                 value={selectedYear?.toString() ?? ""}
                 onValueChange={(v) => setSelectedYear(Number(v))}
               >
-                <SelectTrigger id="year-select" className="w-32">
+                <SelectTrigger
+                  id="year-select"
+                  className="w-32 border-[#E5E7EB] bg-white shadow-none"
+                >
                   <SelectValue placeholder="Ano" />
                 </SelectTrigger>
                 <SelectContent>
@@ -241,145 +296,211 @@ function DashboardPage() {
 
         {isYearLoading ? (
           <div className="flex items-center justify-center py-20">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            <Loader2 className="h-6 w-6 animate-spin text-[#6B7280]" />
           </div>
         ) : yearMonths.length === 0 ? (
-          <Card>
-            <CardContent className="py-12 text-center text-sm text-muted-foreground">
+          <Card className={CARD_CLASS}>
+            <CardContent className="py-12 text-center text-sm text-[#6B7280]">
               Nenhum dado encontrado para {selectedYear}.
             </CardContent>
           </Card>
         ) : (
           <>
-            <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <SummaryCard label="Total entradas" value={formatCurrency(totals.totalIncomes)} />
-              <SummaryCard label="Total despesas" value={formatCurrency(totals.totalExpenses)} />
+            <section className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+              <SummaryCard label="Entradas no ano" value={formatCurrency(totals.totalIncomes)} />
+              <SummaryCard label="Despesas no ano" value={formatCurrency(totals.totalExpenses)} />
               <SummaryCard
-                label="Saldo do ano"
-                value={formatCurrency(totals.balance)}
-                accent={totals.balance >= 0 ? "positive" : "negative"}
+                label="Sobra do ano"
+                value={formatCurrency(totals.surplus)}
+                accent={totals.surplus >= 0 ? "positive" : "negative"}
+                hint={
+                  totals.savedPercent !== null
+                    ? `${totals.savedPercent.toFixed(1).replace(".", ",")}% guardada`
+                    : undefined
+                }
               />
               <SummaryCard
-                label="Pendências"
-                value={`${totals.pendingExpenses + totals.pendingIncomes}`}
-                hint={`${totals.pendingExpenses} despesas · ${totals.pendingIncomes} entradas`}
-              />
-              <SummaryCard label="Recebido" value={formatCurrency(totals.totalReceived)} />
-              <SummaryCard label="Pago" value={formatCurrency(totals.totalPaid)} />
-              <SummaryCard
-                label="Média entradas/mês"
-                value={formatCurrency(totals.avgIncomesPerMonth)}
-              />
-              <SummaryCard
-                label="Média despesas/mês"
-                value={formatCurrency(totals.avgExpensesPerMonth)}
+                label="Sobra média por mês"
+                value={formatCurrency(totals.avgSurplusPerMonth)}
+                accent={totals.avgSurplusPerMonth >= 0 ? "positive" : "negative"}
               />
             </section>
 
-            <Card>
+            <Card className={CARD_CLASS}>
               <CardHeader>
-                <CardTitle className="text-base">Entradas vs despesas por mês</CardTitle>
+                <CardTitle className="text-base font-semibold text-foreground">
+                  Entradas vs despesas por mês
+                </CardTitle>
               </CardHeader>
               <CardContent className="h-80">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={monthlySeries}>
-                    <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                    <XAxis dataKey="month" className="text-xs" />
+                  <BarChart data={monthlySeries} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                    <CartesianGrid stroke={COLORS.grid} strokeDasharray="3 3" vertical={false} />
+                    <XAxis
+                      dataKey="month"
+                      axisLine={{ stroke: COLORS.grid }}
+                      tickLine={{ stroke: COLORS.grid }}
+                      tick={{ fill: COLORS.axisText, fontSize: 12 }}
+                    />
                     <YAxis
-                      className="text-xs"
-                      tickFormatter={(v) => formatCurrency(Number(v))}
-                      width={90}
+                      axisLine={{ stroke: COLORS.grid }}
+                      tickLine={{ stroke: COLORS.grid }}
+                      tick={{ fill: COLORS.axisText, fontSize: 12 }}
+                      tickFormatter={formatCompactCurrency}
+                      width={80}
                     />
                     <Tooltip
-                      formatter={(v: number) => formatCurrency(Number(v))}
-                      contentStyle={{
-                        background: "hsl(var(--background))",
-                        border: "1px solid hsl(var(--border))",
-                        borderRadius: 8,
-                        fontSize: 12,
-                      }}
+                      formatter={(v: number, name: string) => [
+                        formatCurrency(Number(v)),
+                        name === "entradas" ? "Entradas" : "Despesas",
+                      ]}
+                      labelFormatter={(_label, payload) => payload?.[0]?.payload?.fullMonth ?? ""}
+                      contentStyle={tooltipStyle}
+                      cursor={{ fill: "#F1F5F9" }}
                     />
-                    <Legend />
-                    <Bar dataKey="entradas" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="despesas" fill="hsl(var(--destructive))" radius={[4, 4, 0, 0]} />
+                    <Legend
+                      wrapperStyle={{ fontSize: 12, color: COLORS.axisText }}
+                      formatter={(value) => (value === "entradas" ? "Entradas" : "Despesas")}
+                    />
+                    <Bar
+                      dataKey="entradas"
+                      name="entradas"
+                      fill={COLORS.income}
+                      radius={[4, 4, 0, 0]}
+                    />
+                    <Bar
+                      dataKey="despesas"
+                      name="despesas"
+                      fill={COLORS.expense}
+                      radius={[4, 4, 0, 0]}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
 
-            <div className="grid gap-6 xl:grid-cols-2">
-              <Card>
+            <div className="grid gap-6 grid-cols-1 lg:grid-cols-2">
+              <Card className={CARD_CLASS}>
                 <CardHeader>
-                  <CardTitle className="text-base">Saldo mensal</CardTitle>
+                  <CardTitle className="text-base font-semibold text-foreground">
+                    Sobra mensal
+                  </CardTitle>
                 </CardHeader>
-                <CardContent className="h-72">
+                <CardContent className="h-80">
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={monthlySeries}>
-                      <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                      <XAxis dataKey="month" className="text-xs" />
+                    <BarChart
+                      data={monthlySeries}
+                      margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+                    >
+                      <CartesianGrid stroke={COLORS.grid} strokeDasharray="3 3" vertical={false} />
+                      <XAxis
+                        dataKey="month"
+                        axisLine={{ stroke: COLORS.grid }}
+                        tickLine={{ stroke: COLORS.grid }}
+                        tick={{ fill: COLORS.axisText, fontSize: 12 }}
+                      />
                       <YAxis
-                        className="text-xs"
-                        tickFormatter={(v) => formatCurrency(Number(v))}
-                        width={90}
+                        axisLine={{ stroke: COLORS.grid }}
+                        tickLine={{ stroke: COLORS.grid }}
+                        tick={{ fill: COLORS.axisText, fontSize: 12 }}
+                        tickFormatter={formatCompactCurrency}
+                        width={80}
                       />
+                      <ReferenceLine y={0} stroke={COLORS.zeroLine} strokeWidth={1} />
                       <Tooltip
-                        formatter={(v: number) => formatCurrency(Number(v))}
-                        contentStyle={{
-                          background: "hsl(var(--background))",
-                          border: "1px solid hsl(var(--border))",
-                          borderRadius: 8,
-                          fontSize: 12,
-                        }}
+                        formatter={(v: number) => [formatCurrency(Number(v)), "Sobra"]}
+                        labelFormatter={(_label, payload) => payload?.[0]?.payload?.fullMonth ?? ""}
+                        contentStyle={tooltipStyle}
+                        cursor={{ fill: "#F1F5F9" }}
                       />
-                      <Line
-                        type="monotone"
-                        dataKey="saldo"
-                        stroke="hsl(var(--primary))"
-                        strokeWidth={2}
-                        dot={{ r: 3 }}
-                      />
-                    </LineChart>
+                      <Bar dataKey="sobra" radius={[4, 4, 0, 0]}>
+                        {monthlySeries.map((entry) => (
+                          <Cell
+                            key={entry.month}
+                            fill={entry.sobra >= 0 ? COLORS.income : COLORS.expense}
+                          />
+                        ))}
+                      </Bar>
+                    </BarChart>
                   </ResponsiveContainer>
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className={CARD_CLASS}>
                 <CardHeader>
-                  <CardTitle className="text-base">Despesas por categoria</CardTitle>
+                  <CardTitle className="text-base font-semibold text-foreground">
+                    Resumo por mês
+                  </CardTitle>
                 </CardHeader>
-                <CardContent className="h-72">
-                  {expenseByCategory.length === 0 ? (
-                    <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                      Sem despesas no ano.
-                    </div>
-                  ) : (
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie
-                          data={expenseByCategory}
-                          dataKey="value"
-                          nameKey="name"
-                          cx="50%"
-                          cy="50%"
-                          outerRadius={90}
-                          label={(entry) => entry.name}
-                        >
-                          {expenseByCategory.map((_, i) => (
-                            <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
-                          ))}
-                        </Pie>
-                        <Tooltip
-                          formatter={(v: number) => formatCurrency(Number(v))}
-                          contentStyle={{
-                            background: "hsl(var(--background))",
-                            border: "1px solid hsl(var(--border))",
-                            borderRadius: 8,
-                            fontSize: 12,
-                          }}
-                        />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  )}
+                <CardContent className="p-0">
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow className="border-[#E5E7EB] hover:bg-transparent">
+                          <TableHead className="pl-6 text-xs font-medium text-[#6B7280]">
+                            Mês
+                          </TableHead>
+                          <TableHead className="text-right text-xs font-medium text-[#6B7280]">
+                            Entradas
+                          </TableHead>
+                          <TableHead className="text-right text-xs font-medium text-[#6B7280]">
+                            Despesas
+                          </TableHead>
+                          <TableHead className="pr-6 text-right text-xs font-medium text-[#6B7280]">
+                            Sobra
+                          </TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {monthlySeries.map((row) => (
+                          <TableRow
+                            key={row.month}
+                            onClick={() => handleOpenMonth(row.period)}
+                            className="cursor-pointer border-[#E5E7EB] transition-colors hover:bg-[#F8FAFC]"
+                          >
+                            <TableCell className="pl-6 text-sm font-medium text-foreground">
+                              {row.fullMonth}
+                            </TableCell>
+                            <TableCell className="text-right text-sm tabular-nums text-foreground">
+                              {formatCurrency(row.entradas)}
+                            </TableCell>
+                            <TableCell className="text-right text-sm tabular-nums text-foreground">
+                              {formatCurrency(row.despesas)}
+                            </TableCell>
+                            <TableCell
+                              className="pr-6 text-right text-sm font-medium tabular-nums"
+                              style={{
+                                color: row.sobra >= 0 ? COLORS.income : COLORS.expense,
+                              }}
+                            >
+                              {formatCurrency(row.sobra)}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                      <TableFooter className="border-t border-[#E5E7EB] bg-[#F8FAFC]">
+                        <TableRow className="hover:bg-[#F8FAFC]">
+                          <TableCell className="pl-6 text-sm font-bold text-foreground">
+                            Total
+                          </TableCell>
+                          <TableCell className="text-right text-sm font-bold tabular-nums text-foreground">
+                            {formatCurrency(totals.totalIncomes)}
+                          </TableCell>
+                          <TableCell className="text-right text-sm font-bold tabular-nums text-foreground">
+                            {formatCurrency(totals.totalExpenses)}
+                          </TableCell>
+                          <TableCell
+                            className="pr-6 text-right text-sm font-bold tabular-nums"
+                            style={{
+                              color: totals.surplus >= 0 ? COLORS.income : COLORS.expense,
+                            }}
+                          >
+                            {formatCurrency(totals.surplus)}
+                          </TableCell>
+                        </TableRow>
+                      </TableFooter>
+                    </Table>
+                  </div>
                 </CardContent>
               </Card>
             </div>
@@ -401,22 +522,24 @@ function SummaryCard({
   hint?: string;
   accent?: "positive" | "negative";
 }) {
+  const colorStyle =
+    accent === "positive"
+      ? { color: COLORS.income }
+      : accent === "negative"
+        ? { color: COLORS.expense }
+        : undefined;
+
   return (
-    <Card>
-      <CardContent className="p-4">
-        <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
+    <Card className={CARD_CLASS}>
+      <CardContent className="p-6">
+        <p className="text-xs font-medium text-[#6B7280]">{label}</p>
         <p
-          className={`mt-1 text-xl font-semibold ${
-            accent === "positive"
-              ? "text-primary"
-              : accent === "negative"
-                ? "text-destructive"
-                : "text-foreground"
-          }`}
+          className="mt-2 text-[28px] leading-tight font-semibold tabular-nums text-foreground"
+          style={colorStyle}
         >
           {value}
         </p>
-        {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
+        {hint && <p className="mt-1 text-xs text-[#6B7280]">{hint}</p>}
       </CardContent>
     </Card>
   );

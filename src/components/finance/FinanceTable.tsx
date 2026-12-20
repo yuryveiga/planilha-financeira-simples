@@ -71,7 +71,7 @@ export function FinanceTable<T extends Entry>({
                     Data
                   </TableHead>
                 )}
-                <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10 min-w-[240px]">
+                <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10 min-w-[130px]">
                   Descrição
                 </TableHead>
                 <TableHead className="text-[10px] uppercase tracking-wider font-bold h-10">
